@@ -119,6 +119,16 @@ export class WishlistManagerPanel extends LitElement {
 
   @state() private _listMenuOpen = false;
 
+  /** Image URL in the editor, kept in state so the preview follows it. */
+  @state() private _editorImageUrl = "";
+
+  @state() private _editorImageBroken = false;
+
+  @state() private _editorBusy: "save" | "upload" | "meta" | null = null;
+
+  /** Errors from the editor show inside it, not behind the modal. */
+  @state() private _editorError: string | null = null;
+
   static styles = css`
     :host {
       display: block;
@@ -490,6 +500,149 @@ export class WishlistManagerPanel extends LitElement {
       gap: 10px;
       flex-wrap: wrap;
       align-items: center;
+    }
+
+    /* Editor: fixed header and footer, scrolling body. */
+    .modal.editor {
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      overflow: hidden;
+      background: var(--card-background-color, var(--primary-background-color));
+    }
+
+    .editor-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px 8px;
+    }
+
+    .editor-header h2 {
+      margin: 0;
+    }
+
+    .editor-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 20px 12px;
+    }
+
+    .editor-footer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-top: 1px solid var(--wm-border);
+    }
+
+    .editor-footer .spacer {
+      flex: 1;
+    }
+
+    .btn-delete {
+      color: var(--error-color, #f44336);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: default;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--wm-muted);
+      line-height: 1.4;
+    }
+
+    .input-with-action {
+      display: flex;
+      gap: 8px;
+    }
+
+    .input-with-action input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .input-with-action .btn {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+
+    .image-row {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .image-preview {
+      flex: 0 0 96px;
+      height: 96px;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--wm-muted);
+      border: 1px dashed var(--wm-border);
+      background: color-mix(in srgb, var(--wm-muted) 8%, transparent);
+    }
+
+    .image-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .image-inputs {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .image-inputs .btn {
+      padding: 8px 12px;
+      font-size: 0.85rem;
+    }
+
+    .field-pair {
+      display: grid;
+      /* minmax(0, …) lets the inputs shrink instead of overflowing on phones. */
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .field-pair input,
+    .field-pair select {
+      min-width: 0;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .more {
+      margin-top: 4px;
+      border-top: 1px solid var(--wm-border);
+      padding-top: 12px;
+    }
+
+    .more summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--wm-muted);
+      margin-bottom: 12px;
+    }
+
+    .checks label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .empty {
@@ -1033,16 +1186,20 @@ export class WishlistManagerPanel extends LitElement {
   }
 
   private _openCreateItem(wishlistId: string): void {
-    this._editingWishlistId = wishlistId;
-    this._editingItem = null;
-    this._isNewItem = true;
-    this._editorOpen = true;
+    this._openEditor(wishlistId, null);
   }
 
   private _openEditItem(wishlistId: string, item: WishlistItemData): void {
+    this._openEditor(wishlistId, { ...item });
+  }
+
+  private _openEditor(wishlistId: string, item: WishlistItemData | null): void {
     this._editingWishlistId = wishlistId;
-    this._editingItem = { ...item };
-    this._isNewItem = false;
+    this._editingItem = item;
+    this._isNewItem = item === null;
+    this._setEditorImage(item?.image_url ?? "");
+    this._editorError = null;
+    this._editorBusy = null;
     this._editorOpen = true;
   }
 
@@ -1050,11 +1207,17 @@ export class WishlistManagerPanel extends LitElement {
     this._editorOpen = false;
     this._editingItem = null;
     this._editingWishlistId = null;
+    this._editorError = null;
+  }
+
+  private _setEditorImage(url: string): void {
+    this._editorImageUrl = url;
+    this._editorImageBroken = false;
   }
 
   private async _saveEditor(ev: Event): Promise<void> {
     ev.preventDefault();
-    if (!this.hass || !this._editingWishlistId) return;
+    if (!this.hass || !this._editingWishlistId || this._editorBusy) return;
     const form = ev.target as HTMLFormElement;
     const fd = new FormData(form);
     const title = String(fd.get("title") || "").trim();
@@ -1081,26 +1244,31 @@ export class WishlistManagerPanel extends LitElement {
       archived: fd.get("archived") === "on",
     };
 
-    if (this._isNewItem) {
-      const wishlistId = String(fd.get("wishlist_id") || this._editingWishlistId);
-      await this._mutate(() =>
-        callWs(this.hass, {
+    this._editorBusy = "save";
+    this._editorError = null;
+    try {
+      if (this._isNewItem) {
+        await callWs(this.hass, {
           type: WS.CREATE_ITEM,
-          wishlist_id: wishlistId,
+          wishlist_id: String(fd.get("wishlist_id") || this._editingWishlistId),
           ...payload,
-        })
-      );
-    } else if (this._editingItem) {
-      await this._mutate(() =>
-        callWs(this.hass, {
+        });
+      } else if (this._editingItem) {
+        await callWs(this.hass, {
           type: WS.UPDATE_ITEM,
           wishlist_id: this._editingWishlistId,
-          item_id: this._editingItem!.id,
+          item_id: this._editingItem.id,
           ...payload,
-        })
-      );
+        });
+      }
+      // Only close on success, so a failed save never throws away what was typed.
+      this._closeEditor();
+      await this._refresh();
+    } catch (e) {
+      this._editorError = e instanceof Error ? e.message : String(e);
+    } finally {
+      this._editorBusy = null;
     }
-    this._closeEditor();
   }
 
   private async _deleteCurrentItem(): Promise<void> {
@@ -1458,14 +1626,15 @@ export class WishlistManagerPanel extends LitElement {
         ? this.hass.fetchWithAuth.bind(this.hass)
         : undefined;
     if (!fetchWithAuth) {
-      this._error = this._t(
+      this._editorError = this._t(
         "upload_no_auth",
         "Upload requires Home Assistant sign-in (admin)."
       );
       input.value = "";
       return;
     }
-    this._error = null;
+    this._editorError = null;
+    this._editorBusy = "upload";
     const fd = new FormData();
     fd.append("file", file);
     // HA's fetchWithAuth concatenates auth.data.hassUrl + path. Passing an
@@ -1480,17 +1649,11 @@ export class WishlistManagerPanel extends LitElement {
       if (!res.ok) {
         throw new Error(data.error || res.statusText);
       }
-      const form = this.shadowRoot?.querySelector(
-        "form#editor-form"
-      ) as HTMLFormElement | null;
-      const img = form?.querySelector<HTMLInputElement>('[name="image_url"]');
-      if (img && data.image_url) {
-        img.value = data.image_url;
-      }
-      this.requestUpdate();
+      if (data.image_url) this._setEditorImage(data.image_url);
     } catch (e) {
-      this._error = e instanceof Error ? e.message : String(e);
+      this._editorError = e instanceof Error ? e.message : String(e);
     } finally {
+      this._editorBusy = null;
       input.value = "";
     }
   }
@@ -1502,9 +1665,11 @@ export class WishlistManagerPanel extends LitElement {
     ) as HTMLFormElement | null;
     const url = String(form?.querySelector<HTMLInputElement>('[name="external_url"]')?.value || "").trim();
     if (!url) {
-      this._error = this._t("error_add_link_first", "Add a link first.");
+      this._editorError = this._t("error_add_link_first", "Add a link first.");
       return;
     }
+    this._editorError = null;
+    this._editorBusy = "meta";
     try {
       const meta = (await callWs(this.hass, {
         type: WS.FETCH_META,
@@ -1515,18 +1680,19 @@ export class WishlistManagerPanel extends LitElement {
         description?: string | null;
       };
       if (!form) return;
+      // Only fill empty fields: never overwrite what the user typed.
       const title = form.querySelector<HTMLInputElement>('[name="title"]');
-      const img = form.querySelector<HTMLInputElement>('[name="image_url"]');
       const desc = form.querySelector<HTMLTextAreaElement>(
         '[name="description"]'
       );
       if (meta.title && title && !title.value) title.value = meta.title;
-      if (meta.image && img && !img.value) img.value = meta.image;
+      if (meta.image && !this._editorImageUrl) this._setEditorImage(meta.image);
       if (meta.description && desc && !desc.value)
         desc.value = meta.description;
-      this.requestUpdate();
     } catch (e) {
-      this._error = e instanceof Error ? e.message : String(e);
+      this._editorError = e instanceof Error ? e.message : String(e);
+    } finally {
+      this._editorBusy = null;
     }
   }
 
@@ -1704,6 +1870,255 @@ export class WishlistManagerPanel extends LitElement {
         ${scopeIsEmpty && noFilters
           ? this._t("empty_list", "Nothing here yet. Add your first item.")
           : this._t("no_items_filter", "No items match your filters.")}
+      </div>
+    `;
+  }
+
+  private _renderEditor(lists: WishlistData[], admin: boolean) {
+    const item = this._editingItem;
+    const busy = this._editorBusy;
+    const imageUrl = this._editorImageUrl.trim();
+    // Open "More details" when the item already uses any of those fields.
+    const hasDetails = Boolean(
+      item && (item.notes || item.tags.length || item.favorite || item.archived)
+    );
+    const status = item?.status ?? "desired";
+    return html`
+      <div
+        class="modal-backdrop"
+        @click=${(e: Event) => {
+          if (e.target === e.currentTarget) this._closeEditor();
+        }}
+      >
+        <form
+          id="editor-form"
+          class="modal editor"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="editor-title"
+          @submit=${this._saveEditor}
+        >
+          <div class="editor-header">
+            <h2 id="editor-title">
+              ${this._isNewItem
+                ? this._t("editor_new", "New item")
+                : this._t("editor_edit", "Edit item")}
+            </h2>
+            <button
+              type="button"
+              class="btn-icon btn-icon-small"
+              aria-label=${this._t("close", "Close")}
+              @click=${this._closeEditor}
+            >
+              ✕
+            </button>
+          </div>
+
+          <div class="editor-body">
+            ${this._editorError
+              ? html`<div class="error" role="alert">
+                  <span>${this._editorError}</span>
+                </div>`
+              : nothing}
+
+            ${this._isNewItem
+              ? html`<div class="field">
+                  <label for="f-list">${this._t("label_wishlist", "List")}</label>
+                  <select id="f-list" name="wishlist_id">
+                    ${lists.map(
+                      (w) => html`<option
+                        value=${w.id}
+                        ?selected=${w.id === this._editingWishlistId}
+                      >
+                        ${w.name}
+                      </option>`
+                    )}
+                  </select>
+                </div>`
+              : nothing}
+
+            <div class="field">
+              <label for="f-link">
+                ${this._t("label_external_link", "External link")}
+              </label>
+              <div class="input-with-action">
+                <input
+                  id="f-link"
+                  name="external_url"
+                  inputmode="url"
+                  placeholder="https://…"
+                  .value=${item?.external_url ?? ""}
+                />
+                <button
+                  type="button"
+                  class="btn btn-ghost"
+                  ?disabled=${busy !== null}
+                  @click=${() => this._fetchMetadata()}
+                >
+                  ${busy === "meta"
+                    ? this._t("fetching", "Fetching…")
+                    : this._t("fill_from_link", "Fill from link")}
+                </button>
+              </div>
+              <span class="hint">
+                ${this._t(
+                  "fill_hint",
+                  "Paste a store link to fill in title, image and description."
+                )}
+              </span>
+            </div>
+
+            <div class="field">
+              <label for="f-title">${this._t("label_title", "Title")}</label>
+              <input id="f-title" name="title" required .value=${item?.title ?? ""} />
+            </div>
+
+            <div class="field">
+              <span class="field-label-like">${this._t("label_image", "Image")}</span>
+              <div class="image-row">
+                <div class="image-preview">
+                  ${imageUrl && !this._editorImageBroken
+                    ? html`<img
+                        src=${imageUrl}
+                        alt=""
+                        @error=${() => {
+                          this._editorImageBroken = true;
+                        }}
+                      />`
+                    : html`<span>${this._t("no_image", "No image")}</span>`}
+                </div>
+                <div class="image-inputs">
+                  <input
+                    name="image_url"
+                    aria-label=${this._t("label_image_url", "Image URL")}
+                    placeholder=${this._t("label_image_url", "Image URL")}
+                    .value=${this._editorImageUrl}
+                    @input=${(e: Event) =>
+                      this._setEditorImage((e.target as HTMLInputElement).value)}
+                  />
+                  <div class="row">
+                    ${admin
+                      ? html`<div class="wm-file-upload">
+                          <button
+                            type="button"
+                            class="btn btn-ghost"
+                            ?disabled=${busy !== null}
+                            @click=${(e: Event) => {
+                              (e.currentTarget as HTMLElement)
+                                .closest(".wm-file-upload")
+                                ?.querySelector<HTMLInputElement>('input[type="file"]')
+                                ?.click();
+                            }}
+                          >
+                            ${busy === "upload"
+                              ? this._t("uploading", "Uploading…")
+                              : this._t("choose_image_file", "Choose image file")}
+                          </button>
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/gif,image/webp"
+                            @change=${(e: Event) => this._uploadItemImage(e)}
+                          />
+                        </div>`
+                      : nothing}
+                    ${imageUrl
+                      ? html`<button
+                          type="button"
+                          class="btn btn-ghost"
+                          @click=${() => this._setEditorImage("")}
+                        >
+                          ${this._t("remove_image", "Remove image")}
+                        </button>`
+                      : nothing}
+                  </div>
+                </div>
+              </div>
+              ${admin
+                ? html`<span class="hint">
+                    ${this._t(
+                      "upload_hint",
+                      "JPEG, PNG, GIF or WebP, max 5 MB. Files are stored under /config/www/wishlist_manager/ and shown as /local/…"
+                    )}
+                  </span>`
+                : nothing}
+            </div>
+
+            <div class="field-pair">
+              <div class="field">
+                <label for="f-price">${this._t("label_price", "Price (optional)")}</label>
+                <input
+                  id="f-price"
+                  name="price"
+                  type="number"
+                  step="0.01"
+                  inputmode="decimal"
+                  .value=${item?.price != null ? String(item.price) : ""}
+                />
+              </div>
+              <div class="field">
+                <label for="f-status">${this._t("label_status", "Status")}</label>
+                <select id="f-status" name="status">
+                  <option value="desired" ?selected=${status === "desired"}>
+                    ${this._t("filter_desired", "Desired")}
+                  </option>
+                  <option value="maybe" ?selected=${status === "maybe"}>
+                    ${this._t("filter_maybe", "Maybe")}
+                  </option>
+                  <option value="purchased" ?selected=${status === "purchased"}>
+                    ${this._t("filter_purchased", "Purchased")}
+                  </option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="f-desc">${this._t("label_description", "Description")}</label>
+              <textarea id="f-desc" name="description" .value=${item?.description ?? ""}></textarea>
+            </div>
+
+            <details class="more" ?open=${hasDetails}>
+              <summary>${this._t("more_details", "More details")}</summary>
+              <div class="field">
+                <label for="f-notes">${this._t("label_notes", "Notes")}</label>
+                <textarea id="f-notes" name="notes" .value=${item?.notes ?? ""}></textarea>
+              </div>
+              <div class="field">
+                <label for="f-tags">${this._t("label_tags", "Tags (comma separated)")}</label>
+                <input id="f-tags" name="tags" .value=${(item?.tags ?? []).join(", ")} />
+              </div>
+              <div class="row checks">
+                <label>
+                  <input type="checkbox" name="favorite" ?checked=${item?.favorite} />
+                  ${this._t("favorite", "Favorite")}
+                </label>
+                <label>
+                  <input type="checkbox" name="archived" ?checked=${item?.archived} />
+                  ${this._t("archived", "Archived")}
+                </label>
+              </div>
+            </details>
+          </div>
+
+          <div class="editor-footer">
+            ${!this._isNewItem
+              ? html`<button
+                  type="button"
+                  class="btn btn-ghost btn-delete"
+                  ?disabled=${busy !== null}
+                  @click=${() => this._deleteCurrentItem()}
+                >
+                  ${this._t("delete", "Delete")}
+                </button>`
+              : nothing}
+            <span class="spacer"></span>
+            <button type="button" class="btn btn-ghost" @click=${this._closeEditor}>
+              ${this._t("cancel", "Cancel")}
+            </button>
+            <button class="btn btn-primary" type="submit" ?disabled=${busy !== null}>
+              ${this._t("save", "Save")}
+            </button>
+          </div>
+        </form>
       </div>
     `;
   }
@@ -1947,210 +2362,7 @@ export class WishlistManagerPanel extends LitElement {
           </button>`
         : nothing}
 
-      ${this._editorOpen
-        ? html`
-            <div
-              class="modal-backdrop"
-              @click=${(e: Event) => {
-                if (e.target === e.currentTarget) this._closeEditor();
-              }}
-            >
-              <div class="modal" @click=${(e: Event) => e.stopPropagation()}>
-                <h2>
-                  ${this._isNewItem
-                    ? this._t("editor_new", "New item")
-                    : this._t("editor_edit", "Edit item")}
-                </h2>
-                <form id="editor-form" @submit=${this._saveEditor}>
-                  ${this._isNewItem
-                    ? html`<div class="field">
-                        <label>${this._t("label_wishlist", "List")}</label>
-                        <select name="wishlist_id">
-                          ${lists.map(
-                            (w) => html`<option
-                              value=${w.id}
-                              ?selected=${w.id === this._editingWishlistId}
-                            >
-                              ${w.name}
-                            </option>`
-                          )}
-                        </select>
-                      </div>`
-                    : nothing}
-                  <div class="field">
-                    <label>${this._t("label_title", "Title")}</label>
-                    <input
-                      name="title"
-                      required
-                      .value=${this._editingItem?.title ?? ""}
-                    />
-                  </div>
-                  <div class="field">
-                    <label>${this._t("label_description", "Description")}</label>
-                    <textarea name="description">
-${this._editingItem?.description ?? ""}</textarea>
-                  </div>
-                  <div class="field">
-                    <label>${this._t("label_image_url", "Image URL")}</label>
-                    <input
-                      name="image_url"
-                      .value=${this._editingItem?.image_url ?? ""}
-                    />
-                  </div>
-                  ${admin
-                    ? html`
-                        <div class="field">
-                          <span class="field-label-like"
-                            >${this._t(
-                              "label_upload_image",
-                              "Upload image"
-                            )}</span
-                          >
-                          <div class="wm-file-upload">
-                            <button
-                              type="button"
-                              class="btn btn-ghost"
-                              @click=${(e: Event) => {
-                                const root = (e.currentTarget as HTMLElement)
-                                  .closest(".wm-file-upload")
-                                  ?.querySelector<HTMLInputElement>(
-                                    'input[type="file"]'
-                                  );
-                                root?.click();
-                              }}
-                            >
-                              ${this._t(
-                                "choose_image_file",
-                                "Choose image file"
-                              )}
-                            </button>
-                            <input
-                              type="file"
-                              accept="image/jpeg,image/png,image/gif,image/webp"
-                              @change=${(e: Event) => this._uploadItemImage(e)}
-                            />
-                          </div>
-                          <div
-                            style="font-size:0.8rem;color:var(--wm-muted);margin-top:4px"
-                          >
-                            ${this._t(
-                              "upload_hint",
-                              "JPEG, PNG, GIF or WebP, max 5 MB. Files are stored under /config/www/wishlist_manager/ and shown as /local/…"
-                            )}
-                          </div>
-                        </div>
-                      `
-                    : nothing}
-                  <div class="field">
-                    <label>${this._t("label_external_link", "External link")}</label>
-                    <input
-                      name="external_url"
-                      .value=${this._editingItem?.external_url ?? ""}
-                    />
-                  </div>
-                  <div class="row">
-                    <button
-                      type="button"
-                      class="btn btn-ghost"
-                      @click=${() => this._fetchMetadata()}
-                    >
-                      ${this._t("fill_from_link", "Fill from link")}
-                    </button>
-                  </div>
-                  <div class="field">
-                    <label>${this._t("label_notes", "Notes")}</label>
-                    <textarea name="notes">
-${this._editingItem?.notes ?? ""}</textarea>
-                  </div>
-                  <div class="field">
-                    <label>${this._t("label_status", "Status")}</label>
-                    <select name="status">
-                      <option
-                        value="desired"
-                        ?selected=${(this._editingItem?.status ?? "desired") ===
-                        "desired"}
-                      >
-                        ${this._t("filter_desired", "Desired")}
-                      </option>
-                      <option
-                        value="maybe"
-                        ?selected=${this._editingItem?.status === "maybe"}
-                      >
-                        ${this._t("filter_maybe", "Maybe")}
-                      </option>
-                      <option
-                        value="purchased"
-                        ?selected=${this._editingItem?.status === "purchased"}
-                      >
-                        ${this._t("filter_purchased", "Purchased")}
-                      </option>
-                    </select>
-                  </div>
-                  <div class="field">
-                    <label>${this._t("label_price", "Price (optional)")}</label>
-                    <input
-                      name="price"
-                      type="number"
-                      step="0.01"
-                      .value=${this._editingItem?.price != null
-                        ? String(this._editingItem.price)
-                        : ""}
-                    />
-                  </div>
-                  <div class="field">
-                    <label>${this._t("label_tags", "Tags (comma separated)")}</label>
-                    <input
-                      name="tags"
-                      .value=${(this._editingItem?.tags ?? []).join(", ")}
-                    />
-                  </div>
-                  <div class="row">
-                    <label
-                      ><input
-                        type="checkbox"
-                        name="favorite"
-                        ?checked=${this._editingItem?.favorite}
-                      />
-                      ${this._t("favorite", "Favorite")}</label
-                    >
-                    <label
-                      ><input
-                        type="checkbox"
-                        name="archived"
-                        ?checked=${this._editingItem?.archived}
-                      />
-                      ${this._t("archived", "Archived")}</label
-                    >
-                  </div>
-                  <div class="row" style="margin-top:16px">
-                    <button class="btn btn-primary" type="submit">
-                      ${this._t("save", "Save")}
-                    </button>
-                    <button
-                      type="button"
-                      class="btn btn-ghost"
-                      @click=${this._closeEditor}
-                    >
-                      ${this._t("cancel", "Cancel")}
-                    </button>
-                    ${!this._isNewItem
-                      ? html`
-                          <button
-                            type="button"
-                            class="btn"
-                            style="margin-left:auto;color:var(--error-color)"
-                            @click=${() => this._deleteCurrentItem()}
-                          >
-                            ${this._t("delete", "Delete")}
-                          </button>
-                        `
-                      : nothing}
-                  </div>
-                </form>
-              </div>
-            </div>
-          `
-        : nothing}
+      ${this._editorOpen ? this._renderEditor(lists, admin) : nothing}
 
       ${this._renderDialog()}
     `;

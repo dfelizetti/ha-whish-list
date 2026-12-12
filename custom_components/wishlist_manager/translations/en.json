@@ -144,7 +144,6 @@
     "label_title": "Title",
     "label_description": "Description",
     "label_image_url": "Image URL",
-    "label_upload_image": "Upload image",
     "choose_image_file": "Choose image file",
     "upload_hint": "JPEG, PNG, GIF or WebP, max 5 MB. Files are stored under /config/www/wishlist_manager/ and shown as /local/…",
     "upload_no_auth": "Upload requires Home Assistant sign-in (admin).",
@@ -176,6 +175,13 @@
     "counters": "{total} items · {desired} desired · {maybe} maybe · {purchased} purchased",
     "add_item": "Add item",
     "label_wishlist": "List",
-    "edit_item_named": "Edit {title}"
+    "edit_item_named": "Edit {title}",
+    "fetching": "Fetching…",
+    "uploading": "Uploading…",
+    "fill_hint": "Paste a store link to fill in title, image and description.",
+    "label_image": "Image",
+    "no_image": "No image",
+    "remove_image": "Remove image",
+    "more_details": "More details"
   }
 }

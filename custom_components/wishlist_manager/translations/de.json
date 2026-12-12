@@ -58,7 +58,6 @@
     "label_title": "Titel",
     "label_description": "Beschreibung",
     "label_image_url": "Bild-URL",
-    "label_upload_image": "Bild hochladen",
     "choose_image_file": "Bilddatei wählen",
     "upload_hint": "JPEG, PNG, GIF oder WebP, max. 5 MB. Gespeichert unter /config/www/wishlist_manager/ als /local/…",
     "upload_no_auth": "Upload erfordert eine Home-Assistant-Anmeldung (Administrator).",
@@ -90,6 +89,13 @@
     "counters": "{total} Einträge · {desired} gewünscht · {maybe} vielleicht · {purchased} gekauft",
     "add_item": "Eintrag hinzufügen",
     "label_wishlist": "Liste",
-    "edit_item_named": "{title} bearbeiten"
+    "edit_item_named": "{title} bearbeiten",
+    "fetching": "Wird geladen…",
+    "uploading": "Wird hochgeladen…",
+    "fill_hint": "Shop-Link einfügen, um Titel, Bild und Beschreibung auszufüllen.",
+    "label_image": "Bild",
+    "no_image": "Kein Bild",
+    "remove_image": "Bild entfernen",
+    "more_details": "Weitere Details"
   }
 }
