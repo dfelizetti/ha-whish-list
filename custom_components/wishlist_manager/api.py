@@ -333,6 +333,34 @@ class WishlistApi:
         )
         return True
 
+    async def async_move_item(
+        self, wishlist_id: str, item_id: str, target_wishlist_id: str
+    ) -> WishlistItem | None:
+        """Move an item to the end of another wishlist, keeping all its fields."""
+        source = self.get_wishlist(wishlist_id)
+        target = self.get_wishlist(target_wishlist_id)
+        item = self.get_item(wishlist_id, item_id)
+        if not source or not target or not item:
+            return None
+        if source is target:
+            return item
+        source.items = [i for i in source.items if i.id != item_id]
+        item.sort_order = max((i.sort_order for i in target.items), default=-1) + 1
+        item.touch()
+        target.items.append(item)
+        await self._persist()
+        self.hass.bus.async_fire(
+            EVENT_ITEM_UPDATED,
+            {
+                "wishlist_id": target_wishlist_id,
+                "from_wishlist_id": wishlist_id,
+                "item_id": item.id,
+                "title": item.title,
+                "status": item.status,
+            },
+        )
+        return item
+
     async def async_set_item_status(
         self, wishlist_id: str, item_id: str, status: str
     ) -> WishlistItem | None:

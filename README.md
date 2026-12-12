@@ -1,6 +1,6 @@
 # Wishlist Manager for Home Assistant
 
-**Current version: 1.7.0** (see `manifest.json` and `INTEGRATION_VERSION` in `const.py`).
+**Current version: 1.8.0** (see `manifest.json` and `INTEGRATION_VERSION` in `const.py`).
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
 
@@ -137,9 +137,10 @@ Types are namespaced, for example:
 
 - `wishlist_manager/wishlists/list`
 - `wishlist_manager/items/create`
+- `wishlist_manager/items/move` (`wishlist_id`, `item_id`, `target_wishlist_id`): moves an item to the end of another list, keeping all its fields.
 - `wishlist_manager/metadata/fetch`
 
-Wishlist-structure commands (**create/update/delete/reorder** wishlists, **regenerate share**) require **admin** privileges. **Item** mutations (**create/update/delete**, **reorder**, **set_status**) and **metadata fetch** over WebSocket are allowed for any authenticated user (same behavior as the REST item endpoints). **Listing** is allowed for any authenticated user.
+Wishlist-structure commands (**create/update/delete/reorder** wishlists, **regenerate share**) require **admin** privileges. **Item** mutations (**create/update/delete**, **reorder**, **set_status**, **move**) and **metadata fetch** over WebSocket are allowed for any authenticated user (same behavior as the REST item endpoints). **Listing** is allowed for any authenticated user.
 
 ## Storage
 

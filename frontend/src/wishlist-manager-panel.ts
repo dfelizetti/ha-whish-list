@@ -22,6 +22,7 @@ const WS = {
   DELETE_ITEM: "wishlist_manager/items/delete",
   REORDER_ITEMS: "wishlist_manager/items/reorder",
   SET_STATUS: "wishlist_manager/items/set_status",
+  MOVE_ITEM: "wishlist_manager/items/move",
   FETCH_META: "wishlist_manager/metadata/fetch",
 } as const;
 
@@ -1244,13 +1245,14 @@ export class WishlistManagerPanel extends LitElement {
       archived: fd.get("archived") === "on",
     };
 
+    const targetWishlistId = String(fd.get("wishlist_id") || this._editingWishlistId);
     this._editorBusy = "save";
     this._editorError = null;
     try {
       if (this._isNewItem) {
         await callWs(this.hass, {
           type: WS.CREATE_ITEM,
-          wishlist_id: String(fd.get("wishlist_id") || this._editingWishlistId),
+          wishlist_id: targetWishlistId,
           ...payload,
         });
       } else if (this._editingItem) {
@@ -1260,6 +1262,14 @@ export class WishlistManagerPanel extends LitElement {
           item_id: this._editingItem.id,
           ...payload,
         });
+        if (targetWishlistId !== this._editingWishlistId) {
+          await callWs(this.hass, {
+            type: WS.MOVE_ITEM,
+            wishlist_id: this._editingWishlistId,
+            item_id: this._editingItem.id,
+            target_wishlist_id: targetWishlistId,
+          });
+        }
       }
       // Only close on success, so a failed save never throws away what was typed.
       this._closeEditor();
@@ -1921,7 +1931,7 @@ export class WishlistManagerPanel extends LitElement {
                 </div>`
               : nothing}
 
-            ${this._isNewItem
+            ${lists.length > 1 || this._isNewItem
               ? html`<div class="field">
                   <label for="f-list">${this._t("label_wishlist", "List")}</label>
                   <select id="f-list" name="wishlist_id">

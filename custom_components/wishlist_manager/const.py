@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Final
 
 DOMAIN: Final = "wishlist_manager"
-INTEGRATION_VERSION: Final = "1.7.0"
+INTEGRATION_VERSION: Final = "1.8.0"
 STORAGE_KEY: Final = f"{DOMAIN}"
 STORAGE_VERSION: Final = 1
 
@@ -36,6 +36,7 @@ ATTR_WISHLIST_IDS_ORDER: Final = "wishlist_ids"
 ATTR_ITEM_IDS_ORDER: Final = "item_ids"
 ATTR_URL: Final = "url"
 ATTR_SHARE_TOKEN: Final = "share_token"
+ATTR_TARGET_WISHLIST_ID: Final = "target_wishlist_id"
 
 STATUS_DESIRED: Final = "desired"
 STATUS_MAYBE: Final = "maybe"
@@ -61,5 +62,6 @@ WS_TYPE_UPDATE_ITEM: Final = f"{DOMAIN}/items/update"
 WS_TYPE_DELETE_ITEM: Final = f"{DOMAIN}/items/delete"
 WS_TYPE_REORDER_ITEMS: Final = f"{DOMAIN}/items/reorder"
 WS_TYPE_SET_STATUS: Final = f"{DOMAIN}/items/set_status"
+WS_TYPE_MOVE_ITEM: Final = f"{DOMAIN}/items/move"
 WS_TYPE_FETCH_METADATA: Final = f"{DOMAIN}/metadata/fetch"
 WS_TYPE_REGENERATE_SHARE: Final = f"{DOMAIN}/wishlists/regenerate_share"

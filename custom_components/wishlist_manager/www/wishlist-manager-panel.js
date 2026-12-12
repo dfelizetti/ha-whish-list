@@ -284,7 +284,7 @@ k.elementStyles = [], k.shadowRootOptions = { mode: "open" }, k[T("elementProper
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const D = globalThis, st = (i) => i, B = D.trustedTypes, rt = B ? B.createPolicy("lit-html", { createHTML: (i) => i }) : void 0, _t = "$lit$", y = `lit$${Math.random().toFixed(9).slice(2)}$`, ft = "?" + y, Ct = `<${ft}>`, S = document, U = () => S.createComment(""), M = (i) => i === null || typeof i != "object" && typeof i != "function", J = Array.isArray, Ot = (i) => J(i) || typeof (i == null ? void 0 : i[Symbol.iterator]) == "function", V = `[ 	
+const D = globalThis, st = (i) => i, B = D.trustedTypes, rt = B ? B.createPolicy("lit-html", { createHTML: (i) => i }) : void 0, _t = "$lit$", y = `lit$${Math.random().toFixed(9).slice(2)}$`, ft = "?" + y, Ct = `<${ft}>`, S = document, P = () => S.createComment(""), U = (i) => i === null || typeof i != "object" && typeof i != "function", J = Array.isArray, Ot = (i) => J(i) || typeof (i == null ? void 0 : i[Symbol.iterator]) == "function", V = `[ 	
 \f\r]`, O = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, at = /-->/g, ot = />/g, x = RegExp(`>|${V}(?:([^\\s"'>=/]+)(${V}*=${V}*(?:[^ 	
 \f\r"'\`<>=]|("|')|))|$)`, "g"), nt = /'/g, lt = /"/g, gt = /^(?:script|style|textarea|title)$/i, Tt = (i) => (t, ...e) => ({ _$litType$: i, strings: t, values: e }), h = Tt(1), I = Symbol.for("lit-noChange"), d = Symbol.for("lit-nothing"), dt = /* @__PURE__ */ new WeakMap(), E = S.createTreeWalker(S, 129);
 function bt(i, t) {
@@ -317,14 +317,14 @@ class W {
       if (r.nodeType === 1) {
         if (r.hasAttributes()) for (const p of r.getAttributeNames()) if (p.endsWith(_t)) {
           const g = u[a++], $ = r.getAttribute(p).split(y), L = /([.?@])?(.*)/.exec(g);
-          n.push({ type: 1, index: o, name: L[2], strings: $, ctor: L[1] === "." ? Ut : L[1] === "?" ? Mt : L[1] === "@" ? Wt : q }), r.removeAttribute(p);
+          n.push({ type: 1, index: o, name: L[2], strings: $, ctor: L[1] === "." ? Pt : L[1] === "?" ? Ut : L[1] === "@" ? Wt : q }), r.removeAttribute(p);
         } else p.startsWith(y) && (n.push({ type: 6, index: o }), r.removeAttribute(p));
         if (gt.test(r.tagName)) {
           const p = r.textContent.split(y), g = p.length - 1;
           if (g > 0) {
             r.textContent = B ? B.emptyScript : "";
-            for (let $ = 0; $ < g; $++) r.append(p[$], U()), E.nextNode(), n.push({ type: 2, index: ++o });
-            r.append(p[g], U());
+            for (let $ = 0; $ < g; $++) r.append(p[$], P()), E.nextNode(), n.push({ type: 2, index: ++o });
+            r.append(p[g], P());
           }
         }
       } else if (r.nodeType === 8) if (r.data === ft) n.push({ type: 2, index: o });
@@ -344,10 +344,10 @@ function C(i, t, e = i, s) {
   var a, l;
   if (t === I) return t;
   let r = s !== void 0 ? (a = e._$Co) == null ? void 0 : a[s] : e._$Cl;
-  const o = M(t) ? void 0 : t._$litDirective$;
+  const o = U(t) ? void 0 : t._$litDirective$;
   return (r == null ? void 0 : r.constructor) !== o && ((l = r == null ? void 0 : r._$AO) == null || l.call(r, !1), o === void 0 ? r = void 0 : (r = new o(i), r._$AT(i, e, s)), s !== void 0 ? (e._$Co ?? (e._$Co = []))[s] = r : e._$Cl = r), r !== void 0 && (t = C(i, r._$AS(i, t.values), r, s)), t;
 }
-class Pt {
+class Mt {
   constructor(t, e) {
     this._$AV = [], this._$AN = void 0, this._$AD = t, this._$AM = e;
   }
@@ -395,7 +395,7 @@ class N {
     return this._$AB;
   }
   _$AI(t, e = this) {
-    t = C(this, t, e), M(t) ? t === d || t == null || t === "" ? (this._$AH !== d && this._$AR(), this._$AH = d) : t !== this._$AH && t !== I && this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : Ot(t) ? this.k(t) : this._(t);
+    t = C(this, t, e), U(t) ? t === d || t == null || t === "" ? (this._$AH !== d && this._$AR(), this._$AH = d) : t !== this._$AH && t !== I && this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : Ot(t) ? this.k(t) : this._(t);
   }
   O(t) {
     return this._$AA.parentNode.insertBefore(t, this._$AB);
@@ -404,14 +404,14 @@ class N {
     this._$AH !== t && (this._$AR(), this._$AH = this.O(t));
   }
   _(t) {
-    this._$AH !== d && M(this._$AH) ? this._$AA.nextSibling.data = t : this.T(S.createTextNode(t)), this._$AH = t;
+    this._$AH !== d && U(this._$AH) ? this._$AA.nextSibling.data = t : this.T(S.createTextNode(t)), this._$AH = t;
   }
   $(t) {
     var o;
     const { values: e, _$litType$: s } = t, r = typeof s == "number" ? this._$AC(t) : (s.el === void 0 && (s.el = W.createElement(bt(s.h, s.h[0]), this.options)), s);
     if (((o = this._$AH) == null ? void 0 : o._$AD) === r) this._$AH.p(e);
     else {
-      const a = new Pt(r, this), l = a.u(this.options);
+      const a = new Mt(r, this), l = a.u(this.options);
       a.p(e), this.T(l), this._$AH = a;
     }
   }
@@ -423,7 +423,7 @@ class N {
     J(this._$AH) || (this._$AH = [], this._$AR());
     const e = this._$AH;
     let s, r = 0;
-    for (const o of t) r === e.length ? e.push(s = new N(this.O(U()), this.O(U()), this, this.options)) : s = e[r], s._$AI(o), r++;
+    for (const o of t) r === e.length ? e.push(s = new N(this.O(P()), this.O(P()), this, this.options)) : s = e[r], s._$AI(o), r++;
     r < e.length && (this._$AR(s && s._$AB.nextSibling, r), e.length = r);
   }
   _$AR(t = this._$AA.nextSibling, e) {
@@ -451,11 +451,11 @@ class q {
   _$AI(t, e = this, s, r) {
     const o = this.strings;
     let a = !1;
-    if (o === void 0) t = C(this, t, e, 0), a = !M(t) || t !== this._$AH && t !== I, a && (this._$AH = t);
+    if (o === void 0) t = C(this, t, e, 0), a = !U(t) || t !== this._$AH && t !== I, a && (this._$AH = t);
     else {
       const l = t;
       let n, c;
-      for (t = o[0], n = 0; n < o.length - 1; n++) c = C(this, l[s + n], e, n), c === I && (c = this._$AH[n]), a || (a = !M(c) || c !== this._$AH[n]), c === d ? t = d : t !== d && (t += (c ?? "") + o[n + 1]), this._$AH[n] = c;
+      for (t = o[0], n = 0; n < o.length - 1; n++) c = C(this, l[s + n], e, n), c === I && (c = this._$AH[n]), a || (a = !U(c) || c !== this._$AH[n]), c === d ? t = d : t !== d && (t += (c ?? "") + o[n + 1]), this._$AH[n] = c;
     }
     a && !r && this.j(t);
   }
@@ -463,7 +463,7 @@ class q {
     t === d ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, t ?? "");
   }
 }
-class Ut extends q {
+class Pt extends q {
   constructor() {
     super(...arguments), this.type = 3;
   }
@@ -471,7 +471,7 @@ class Ut extends q {
     this.element[this.name] = t === d ? void 0 : t;
   }
 }
-class Mt extends q {
+class Ut extends q {
   constructor() {
     super(...arguments), this.type = 4;
   }
@@ -511,7 +511,7 @@ const Rt = (i, t, e) => {
   let r = s._$litPart$;
   if (r === void 0) {
     const o = (e == null ? void 0 : e.renderBefore) ?? null;
-    s._$litPart$ = r = new N(t.insertBefore(U(), o), o, void 0, e ?? {});
+    s._$litPart$ = r = new N(t.insertBefore(P(), o), o, void 0, e ?? {});
   }
   return r._$AI(i), r;
 };
@@ -521,7 +521,7 @@ const Rt = (i, t, e) => {
  * SPDX-License-Identifier: BSD-3-Clause
  */
 const A = globalThis;
-class P extends k {
+class M extends k {
   constructor() {
     super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
   }
@@ -547,9 +547,9 @@ class P extends k {
   }
 }
 var ut;
-P._$litElement$ = !0, P.finalized = !0, (ut = A.litElementHydrateSupport) == null || ut.call(A, { LitElement: P });
+M._$litElement$ = !0, M.finalized = !0, (ut = A.litElementHydrateSupport) == null || ut.call(A, { LitElement: M });
 const K = A.litElementPolyfillSupport;
-K == null || K({ LitElement: P });
+K == null || K({ LitElement: M });
 (A.litElementVersions ?? (A.litElementVersions = [])).push("4.2.2");
 /**
  * @license
@@ -638,6 +638,7 @@ const b = {
   DELETE_ITEM: "wishlist_manager/items/delete",
   REORDER_ITEMS: "wishlist_manager/items/reorder",
   SET_STATUS: "wishlist_manager/items/set_status",
+  MOVE_ITEM: "wishlist_manager/items/move",
   FETCH_META: "wishlist_manager/metadata/fetch"
 };
 async function v(i, t) {
@@ -657,7 +658,7 @@ function z(i) {
       s.archived || (t.total += 1, s.status === "purchased" ? t.purchased += 1 : s.status === "maybe" ? t.maybe += 1 : t.desired += 1);
   return t;
 }
-let m = class extends P {
+let m = class extends M {
   constructor() {
     super(...arguments), this.narrow = !1, this._snapshot = null, this._loading = !0, this._error = null, this._selectedWishlistId = "all", this._filterStatus = "all", this._search = "", this._sort = "manual", this._editorOpen = !1, this._editingWishlistId = null, this._editingItem = null, this._isNewItem = !1, this._shareUrl = null, this._dialog = null, this._listMenuOpen = !1, this._editorImageUrl = "", this._editorImageBroken = !1, this._editorBusy = null, this._editorError = null, this._onKeyDown = (i) => {
       i.key === "Escape" && (this._dialog ? this._closeDialog(null) : this._listMenuOpen ? this._listMenuOpen = !1 : this._editorOpen && this._closeEditor());
@@ -800,29 +801,34 @@ let m = class extends P {
       notes: String(e.get("notes") || ""),
       status: String(e.get("status") || "desired"),
       price: (() => {
-        const o = String(e.get("price") || "").trim();
-        if (!o) return null;
-        const a = Number(o);
-        return Number.isFinite(a) ? a : null;
+        const a = String(e.get("price") || "").trim();
+        if (!a) return null;
+        const l = Number(a);
+        return Number.isFinite(l) ? l : null;
       })(),
-      tags: String(e.get("tags") || "").split(",").map((o) => o.trim()).filter(Boolean),
+      tags: String(e.get("tags") || "").split(",").map((a) => a.trim()).filter(Boolean),
       favorite: e.get("favorite") === "on",
       archived: e.get("archived") === "on"
-    };
+    }, o = String(e.get("wishlist_id") || this._editingWishlistId);
     this._editorBusy = "save", this._editorError = null;
     try {
       this._isNewItem ? await v(this.hass, {
         type: b.CREATE_ITEM,
-        wishlist_id: String(e.get("wishlist_id") || this._editingWishlistId),
+        wishlist_id: o,
         ...r
-      }) : this._editingItem && await v(this.hass, {
+      }) : this._editingItem && (await v(this.hass, {
         type: b.UPDATE_ITEM,
         wishlist_id: this._editingWishlistId,
         item_id: this._editingItem.id,
         ...r
-      }), this._closeEditor(), await this._refresh();
-    } catch (o) {
-      this._editorError = o instanceof Error ? o.message : String(o);
+      }), o !== this._editingWishlistId && await v(this.hass, {
+        type: b.MOVE_ITEM,
+        wishlist_id: this._editingWishlistId,
+        item_id: this._editingItem.id,
+        target_wishlist_id: o
+      })), this._closeEditor(), await this._refresh();
+    } catch (a) {
+      this._editorError = a instanceof Error ? a.message : String(a);
     } finally {
       this._editorBusy = null;
     }
@@ -1320,7 +1326,7 @@ let m = class extends P {
                   <span>${this._editorError}</span>
                 </div>` : d}
 
-            ${this._isNewItem ? h`<div class="field">
+            ${i.length > 1 || this._isNewItem ? h`<div class="field">
                   <label for="f-list">${this._t("label_wishlist", "List")}</label>
                   <select id="f-list" name="wishlist_id">
                     ${i.map(
