@@ -48,6 +48,29 @@ function statusOrder(s: string): number {
   return 2;
 }
 
+/**
+ * Same counts as the backend `get_stats` (archived items included), computed
+ * locally so optimistic edits show up without a reload.
+ */
+function computeStats(snapshot: StoreSnapshot) {
+  let total = 0;
+  let purchased = 0;
+  let desired = 0;
+  for (const wl of snapshot.wishlists) {
+    for (const it of wl.items) {
+      total += 1;
+      if (it.status === "purchased") purchased += 1;
+      else if (it.status !== "maybe") desired += 1;
+    }
+  }
+  return {
+    total_items: total,
+    purchased_items: purchased,
+    desired_items: desired,
+    wishlist_count: snapshot.wishlists.length,
+  };
+}
+
 @customElement("wishlist-manager-panel")
 export class WishlistManagerPanel extends LitElement {
   @property({ attribute: false }) hass!: HomeAssistant;
@@ -71,7 +94,7 @@ export class WishlistManagerPanel extends LitElement {
 
   @state() private _search = "";
 
-  @state() private _sort: SortMode = "newest";
+  @state() private _sort: SortMode = "manual";
 
   @state() private _editorOpen = false;
 
@@ -278,9 +301,12 @@ export class WishlistManagerPanel extends LitElement {
       display: flex;
       flex-direction: column;
       min-height: 280px;
-      cursor: grab;
       transition: transform 0.2s ease, box-shadow 0.25s ease;
       animation: fadeUp 0.45s ease both;
+    }
+
+    .item-card.reorderable {
+      cursor: grab;
     }
 
     .item-card:hover {
@@ -605,25 +631,46 @@ export class WishlistManagerPanel extends LitElement {
 
   connectedCallback(): void {
     super.connectedCallback();
+    document.addEventListener("visibilitychange", this._onVisibilityChange);
     void this._refresh();
   }
 
+  disconnectedCallback(): void {
+    document.removeEventListener("visibilitychange", this._onVisibilityChange);
+    super.disconnectedCallback();
+  }
+
+  /** Reload when the user comes back to the tab, to pick up changes made elsewhere. */
+  private _onVisibilityChange = (): void => {
+    if (document.visibilityState === "visible") void this._refresh();
+  };
+
   updated(changed: Map<string, unknown>): void {
     super.updated(changed);
-    if (changed.has("hass") && this.hass) {
-      void this._refresh();
-      // Home Assistant Companion often finishes wiring `localize` / resources
-      // one tick after the panel first paints — re-render so labels are not blank.
-      queueMicrotask(() => {
-        if (this.isConnected) {
-          this.requestUpdate();
-        }
-      });
-    }
+    if (!changed.has("hass") || !this.hass) return;
+    // HA replaces `hass` on every entity state change: only fetch until we have data.
+    if (!this._snapshot && !this._refreshing) void this._refresh();
+    // Home Assistant Companion often finishes wiring `localize` / resources
+    // one tick after the panel first paints, so re-render to avoid blank labels.
+    queueMicrotask(() => {
+      if (this.isConnected) {
+        this.requestUpdate();
+      }
+    });
   }
+
+  private _refreshing = false;
+
+  /** A refresh requested while one is in flight runs again afterwards, so no change is missed. */
+  private _refreshQueued = false;
 
   private async _refresh(): Promise<void> {
     if (!this.hass) return;
+    if (this._refreshing) {
+      this._refreshQueued = true;
+      return;
+    }
+    this._refreshing = true;
     this._loading = true;
     this._error = null;
     try {
@@ -633,6 +680,11 @@ export class WishlistManagerPanel extends LitElement {
       this._error = e instanceof Error ? e.message : String(e);
     } finally {
       this._loading = false;
+      this._refreshing = false;
+      if (this._refreshQueued) {
+        this._refreshQueued = false;
+        void this._refresh();
+      }
     }
   }
 
@@ -648,7 +700,7 @@ export class WishlistManagerPanel extends LitElement {
     const q = this._search.trim().toLowerCase();
     let lists =
       this._selectedWishlistId === "all"
-        ? this._snapshot.wishlists
+        ? this._wishlistsSorted()
         : this._snapshot.wishlists.filter(
             (w) => w.id === this._selectedWishlistId
           );
@@ -681,6 +733,18 @@ export class WishlistManagerPanel extends LitElement {
     const cmpStat = (a: WishlistItemData, b: WishlistItemData) =>
       statusOrder(a.status) - statusOrder(b.status) ||
       a.title.localeCompare(b.title);
+
+    if (this._sort === "manual") {
+      // `lists` is already in wishlist order; keep lists grouped, then item order.
+      const listIndex = new Map(lists.map((wl, i) => [wl.id, i]));
+      items.sort(
+        (A, B) =>
+          listIndex.get(A.wl.id)! - listIndex.get(B.wl.id)! ||
+          A.item.sort_order - B.item.sort_order ||
+          cmpOld(A.item, B.item)
+      );
+      return items.map((x) => x.item);
+    }
 
     items.sort((A, B) => {
       if (this._sort === "alpha") return cmpAlpha(A.item, B.item);
@@ -725,6 +789,27 @@ export class WishlistManagerPanel extends LitElement {
       await fn();
       if (refresh) await this._refresh();
     } catch (e) {
+      this._error = e instanceof Error ? e.message : String(e);
+    }
+  }
+
+  /**
+   * Applies `applyLocal` to a copy of the snapshot right away, then sends the
+   * change. On failure the server state is reloaded, which undoes the local edit.
+   */
+  private async _mutateOptimistic(
+    applyLocal: (snapshot: StoreSnapshot) => void,
+    send: () => Promise<unknown>
+  ): Promise<void> {
+    if (this._snapshot) {
+      const next = structuredClone(this._snapshot);
+      applyLocal(next);
+      this._snapshot = next;
+    }
+    try {
+      await send();
+    } catch (e) {
+      await this._refresh();
       this._error = e instanceof Error ? e.message : String(e);
     }
   }
@@ -824,14 +909,21 @@ export class WishlistManagerPanel extends LitElement {
     item: WishlistItemData,
     status: ItemStatus
   ): Promise<void> {
-    if (!this.hass) return;
-    await this._mutate(() =>
-      callWs(this.hass, {
-        type: WS.SET_STATUS,
-        wishlist_id: wishlistId,
-        item_id: item.id,
-        status,
-      })
+    if (!this.hass || item.status === status) return;
+    await this._mutateOptimistic(
+      (snapshot) => {
+        const local = snapshot.wishlists
+          .find((w) => w.id === wishlistId)
+          ?.items.find((i) => i.id === item.id);
+        if (local) local.status = status;
+      },
+      () =>
+        callWs(this.hass, {
+          type: WS.SET_STATUS,
+          wishlist_id: wishlistId,
+          item_id: item.id,
+          status,
+        })
     );
   }
 
@@ -916,20 +1008,45 @@ export class WishlistManagerPanel extends LitElement {
     const wl = this._snapshot?.wishlists.find((w) => w.id === wishlistId);
     if (!wl) return;
     const order = [...wl.items]
-      .sort((a, b) => a.sort_order - b.sort_order)
+      .sort(
+        (a, b) =>
+          a.sort_order - b.sort_order || a.created_at.localeCompare(b.created_at)
+      )
       .map((i) => i.id);
     const fi = order.indexOf(src);
     const ti = order.indexOf(targetItemId);
+    // Items can only be reordered inside their own wishlist.
     if (fi < 0 || ti < 0) return;
     order.splice(fi, 1);
     order.splice(ti, 0, src);
-    await this._mutate(() =>
-      callWs(this.hass, {
-        type: WS.REORDER_ITEMS,
-        wishlist_id: wishlistId,
-        item_ids: order,
-      })
+    await this._mutateOptimistic(
+      (snapshot) => {
+        const local = snapshot.wishlists.find((w) => w.id === wishlistId);
+        for (const it of local?.items ?? []) {
+          it.sort_order = order.indexOf(it.id);
+        }
+      },
+      () =>
+        callWs(this.hass, {
+          type: WS.REORDER_ITEMS,
+          wishlist_id: wishlistId,
+          item_ids: order,
+        })
     );
+  }
+
+  /** Formats with the currency configured in Home Assistant, in the user's language. */
+  private _formatPrice(price: number): string {
+    const currency = this.hass?.config?.currency;
+    if (!currency) return String(price);
+    try {
+      return new Intl.NumberFormat(this.hass.locale?.language, {
+        style: "currency",
+        currency,
+      }).format(price);
+    } catch {
+      return `${price} ${currency}`;
+    }
   }
 
   private _openExternalLink(url: string): void {
@@ -1060,8 +1177,10 @@ export class WishlistManagerPanel extends LitElement {
       return html`<div class="empty">${this._t("loading", "Loading wishlists…")}</div>`;
     }
 
-    const stats = this._snapshot?.stats;
+    const stats = this._snapshot ? computeStats(this._snapshot) : null;
     const admin = isAdmin(this.hass);
+    // Dragging only makes sense when the grid shows the saved order.
+    const canReorder = this._sort === "manual";
 
     return html`
       ${this._error ? html`<div class="error">${this._error}</div>` : nothing}
@@ -1153,6 +1272,9 @@ export class WishlistManagerPanel extends LitElement {
             this._sort = (e.target as HTMLSelectElement).value as SortMode;
           }}
         >
+          <option value="manual" ?selected=${this._sort === "manual"}>
+            ${this._t("sort_manual", "My order")}
+          </option>
           <option value="newest" ?selected=${this._sort === "newest"}>
             ${this._t("sort_newest", "Newest")}
           </option>
@@ -1325,13 +1447,17 @@ export class WishlistManagerPanel extends LitElement {
           const { wishlist: wl } = ctx;
           return html`
             <div
-              class="item-card"
-              draggable="true"
+              class="item-card ${canReorder ? "reorderable" : ""}"
+              draggable=${canReorder ? "true" : "false"}
               @dragstart=${(e: DragEvent) => {
                 e.dataTransfer?.setData("text/item-id", it.id);
               }}
-              @dragover=${(e: DragEvent) => e.preventDefault()}
-              @drop=${(e: DragEvent) => this._onDropItem(e, wl.id, it.id)}
+              @dragover=${(e: DragEvent) => {
+                if (canReorder) e.preventDefault();
+              }}
+              @drop=${(e: DragEvent) => {
+                if (canReorder) void this._onDropItem(e, wl.id, it.id);
+              }}
             >
               <div class="hero">
                 ${it.image_url
@@ -1357,12 +1483,7 @@ export class WishlistManagerPanel extends LitElement {
                 </div>
                 ${it.price != null
                   ? html`<div style="font-weight:600">
-                      ${this.hass?.locale?.language
-                        ? new Intl.NumberFormat(this.hass.locale.language, {
-                            style: "currency",
-                            currency: "USD",
-                          }).format(it.price)
-                        : it.price}
+                      ${this._formatPrice(it.price)}
                     </div>`
                   : nothing}
                 <div class="item-meta">

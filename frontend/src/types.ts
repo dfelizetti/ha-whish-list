@@ -22,6 +22,8 @@ export interface HomeAssistant {
   selectedTheme?: string | null;
   enabledThemes?: string[];
   locale?: { language?: string };
+  /** Core config; `currency` is the ISO 4217 code set in Settings → System → General. */
+  config?: { currency?: string };
   callWS?: (msg: Record<string, unknown>) => Promise<unknown>;
 }
 
@@ -67,4 +69,5 @@ export interface StoreSnapshot {
   };
 }
 
-export type SortMode = "newest" | "oldest" | "alpha" | "status";
+/** `manual` follows the drag-and-drop order (wishlist order, then item `sort_order`). */
+export type SortMode = "manual" | "newest" | "oldest" | "alpha" | "status";
