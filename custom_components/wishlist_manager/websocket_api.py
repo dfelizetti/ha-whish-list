@@ -28,6 +28,7 @@ from .const import (
     ATTR_SORT_ORDER,
     ATTR_STATUS,
     ATTR_TAGS,
+    ATTR_TARGET_WISHLIST_ID,
     ATTR_TITLE,
     ATTR_URL,
     ATTR_WISHLIST_IDS_ORDER,
@@ -39,6 +40,7 @@ from .const import (
     WS_TYPE_DELETE_WISHLIST,
     WS_TYPE_FETCH_METADATA,
     WS_TYPE_LIST_WISHLISTS,
+    WS_TYPE_MOVE_ITEM,
     WS_TYPE_REGENERATE_SHARE,
     WS_TYPE_REORDER_ITEMS,
     WS_TYPE_REORDER_WISHLISTS,
@@ -70,6 +72,7 @@ def async_register_websocket_handlers(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, handle_delete_item)
     websocket_api.async_register_command(hass, handle_reorder_items)
     websocket_api.async_register_command(hass, handle_set_status)
+    websocket_api.async_register_command(hass, handle_move_item)
     websocket_api.async_register_command(hass, handle_fetch_metadata)
 
 
@@ -382,6 +385,33 @@ async def handle_set_status(
     )
     if not item:
         connection.send_error(msg["id"], "not_found", "Item not found")
+        return
+    connection.send_result(msg["id"], {"item": item.to_dict()})
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): WS_TYPE_MOVE_ITEM,
+        vol.Required(ATTR_WISHLIST_ID): str,
+        vol.Required(ATTR_ITEM_ID): str,
+        vol.Required(ATTR_TARGET_WISHLIST_ID): str,
+    }
+)
+@websocket_api.async_response
+async def handle_move_item(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    api = _api(hass)
+    if api is None:
+        connection.send_error(msg["id"], "not_loaded", "Wishlist Manager not loaded")
+        return
+    item = await api.async_move_item(
+        msg[ATTR_WISHLIST_ID], msg[ATTR_ITEM_ID], msg[ATTR_TARGET_WISHLIST_ID]
+    )
+    if not item:
+        connection.send_error(msg["id"], "not_found", "Item or wishlist not found")
         return
     connection.send_result(msg["id"], {"item": item.to_dict()})
 

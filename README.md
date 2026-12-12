@@ -1,6 +1,6 @@
 # Wishlist Manager for Home Assistant
 
-**Current version: 1.3.5** (see `manifest.json` and `INTEGRATION_VERSION` in `const.py`).
+**Current version: 1.8.0** (see `manifest.json` and `INTEGRATION_VERSION` in `const.py`).
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
 
@@ -14,13 +14,13 @@ Production-oriented custom integration and sidebar panel to manage **multiple wi
 
 - **Wishlists**: create, rename, delete, reorder, icon/color metadata, share token for read-only JSON.
 - **Items**: desired / maybe / purchased, **image URL or file upload** (JPEG/PNG/GIF/WebP, max 5 MB → `config/www/wishlist_manager/`, URL `/local/wishlist_manager/…`), product link, notes, price, tags, favorite, archived.
-- **UI** (Lit + Home Assistant theme variables): responsive grid, filters (status, list, search), sorting (newest, oldest, A–Z, status), recent strip, modal editor, “fill from link” metadata scrape.
+- **UI** (Lit + Home Assistant theme variables): responsive grid, list tabs, status filter chips, search, sorting (my order, newest, oldest, A–Z, status), floating add button, modal editor, “fill from link” metadata scrape.
 - **Backend**: Config flow, `.storage` persistence, WebSocket commands, REST routes, typed Python models.
 - **Home Assistant**: statistic sensors, documented services, bus events for automations.
 
 ## Mobile layout (narrow)
 
-On phones, Home Assistant often **hides the global hamburger** while a custom sidebar panel is open. The panel shows a **top bar** (☰ **Open menu**, title, **Back**) where ☰ dispatches the same **`hass-toggle-menu`** event as the native HA menu button. **Totals** and **Recently added** are hidden when `narrow` is true to save vertical space.
+On phones, Home Assistant often **hides the global hamburger** while a custom sidebar panel is open. The panel shows a **top bar** (☰ **Open menu**, title, **Back**) where ☰ dispatches the same **`hass-toggle-menu`** event as the native HA menu button. The add button collapses to a round **+** when `narrow` is true.
 
 ## Mobile app (Companion) — blank labels
 
@@ -129,7 +129,7 @@ Authenticated (Home Assistant login session or long-lived token):
 - `GET /api/wishlist_manager/metadata?url=https://...`
 - `POST /api/wishlist_manager/upload_image` — `multipart/form-data` field **`file`** (admin only). Response: `{"image_url":"/local/wishlist_manager/<id>.<ext>"}`.
 
-**Public** (no auth): `GET /api/wishlist_manager/public/{share_token}` returns a redacted snapshot. Generate a token from the panel (**Share link** on a wishlist chip) or via WebSocket `wishlist_manager/wishlists/regenerate_share`. Images stored as `/local/…` usually require a logged-in session to view in a browser; anonymous viewers of the public JSON may not see those thumbnails unless the file is otherwise world-readable (same as normal Home Assistant `/local/` behavior).
+**Public** (no auth): `GET /api/wishlist_manager/public/{share_token}` returns a redacted snapshot. Generate a token from the panel (**⋮ → Share link** on the selected wishlist tab) or via WebSocket `wishlist_manager/wishlists/regenerate_share`. Images stored as `/local/…` usually require a logged-in session to view in a browser; anonymous viewers of the public JSON may not see those thumbnails unless the file is otherwise world-readable (same as normal Home Assistant `/local/` behavior).
 
 ## WebSocket API
 
@@ -137,9 +137,10 @@ Types are namespaced, for example:
 
 - `wishlist_manager/wishlists/list`
 - `wishlist_manager/items/create`
+- `wishlist_manager/items/move` (`wishlist_id`, `item_id`, `target_wishlist_id`): moves an item to the end of another list, keeping all its fields.
 - `wishlist_manager/metadata/fetch`
 
-Wishlist-structure commands (**create/update/delete/reorder** wishlists, **regenerate share**) require **admin** privileges. **Item** mutations (**create/update/delete**, **reorder**, **set_status**) and **metadata fetch** over WebSocket are allowed for any authenticated user (same behavior as the REST item endpoints). **Listing** is allowed for any authenticated user.
+Wishlist-structure commands (**create/update/delete/reorder** wishlists, **regenerate share**) require **admin** privileges. **Item** mutations (**create/update/delete**, **reorder**, **set_status**, **move**) and **metadata fetch** over WebSocket are allowed for any authenticated user (same behavior as the REST item endpoints). **Listing** is allowed for any authenticated user.
 
 ## Storage
 
