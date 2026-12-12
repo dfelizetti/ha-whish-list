@@ -48,28 +48,37 @@ function statusOrder(s: string): number {
   return 2;
 }
 
-/**
- * Same counts as the backend `get_stats` (archived items included), computed
- * locally so optimistic edits show up without a reload.
- */
-function computeStats(snapshot: StoreSnapshot) {
-  let total = 0;
-  let purchased = 0;
-  let desired = 0;
-  for (const wl of snapshot.wishlists) {
+/** Counts of non-archived items, computed locally so optimistic edits show up at once. */
+function countActiveItems(lists: WishlistData[]) {
+  const counts = { total: 0, desired: 0, maybe: 0, purchased: 0 };
+  for (const wl of lists) {
     for (const it of wl.items) {
-      total += 1;
-      if (it.status === "purchased") purchased += 1;
-      else if (it.status !== "maybe") desired += 1;
+      if (it.archived) continue;
+      counts.total += 1;
+      if (it.status === "purchased") counts.purchased += 1;
+      else if (it.status === "maybe") counts.maybe += 1;
+      else counts.desired += 1;
     }
   }
-  return {
-    total_items: total,
-    purchased_items: purchased,
-    desired_items: desired,
-    wishlist_count: snapshot.wishlists.length,
-  };
+  return counts;
 }
+
+/** An in-panel replacement for `prompt()` / `confirm()`. */
+interface DialogRequest {
+  title: string;
+  message?: string;
+  /** When set, the dialog shows a required text input prefilled with this value. */
+  inputValue?: string;
+  confirmLabel: string;
+  danger?: boolean;
+}
+
+interface OpenDialog extends DialogRequest {
+  /** Receives the input value (or "" without input) on confirm, null on cancel. */
+  resolve: (value: string | null) => void;
+}
+
+type StatusFilter = "all" | ItemStatus | "archived";
 
 @customElement("wishlist-manager-panel")
 export class WishlistManagerPanel extends LitElement {
@@ -90,7 +99,7 @@ export class WishlistManagerPanel extends LitElement {
 
   @state() private _selectedWishlistId: string | "all" = "all";
 
-  @state() private _filterStatus: "all" | ItemStatus | "archived" = "all";
+  @state() private _filterStatus: StatusFilter = "all";
 
   @state() private _search = "";
 
@@ -106,11 +115,15 @@ export class WishlistManagerPanel extends LitElement {
 
   @state() private _shareUrl: string | null = null;
 
+  @state() private _dialog: OpenDialog | null = null;
+
+  @state() private _listMenuOpen = false;
+
   static styles = css`
     :host {
       display: block;
       min-height: 100%;
-      padding: 16px;
+      padding: 16px 16px 96px;
       box-sizing: border-box;
       background: var(--lovelace-background, var(--primary-background-color));
       color: var(--primary-text-color);
@@ -121,29 +134,6 @@ export class WishlistManagerPanel extends LitElement {
       --wm-accent: var(--primary-color);
       --wm-border: var(--divider-color, rgba(127, 127, 127, 0.2));
       transition: background 0.25s ease, color 0.2s ease;
-    }
-
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      margin-bottom: 20px;
-    }
-
-    .toolbar input[type="search"],
-    .toolbar select {
-      border-radius: 12px;
-      border: 1px solid var(--wm-border);
-      padding: 10px 14px;
-      background: var(--wm-card-bg);
-      color: inherit;
-      font: inherit;
-      min-width: 140px;
-    }
-
-    .toolbar input[type="search"] {
-      flex: 1 1 200px;
     }
 
     .btn {
@@ -175,33 +165,6 @@ export class WishlistManagerPanel extends LitElement {
       color: inherit;
     }
 
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 12px;
-      margin-bottom: 24px;
-    }
-
-    .stat-card {
-      background: var(--wm-card-bg);
-      border-radius: var(--wm-radius);
-      padding: 16px;
-      box-shadow: var(--wm-shadow);
-      border: 1px solid var(--wm-border);
-      animation: fadeUp 0.4s ease both;
-    }
-
-    .stat-card b {
-      display: block;
-      font-size: 1.75rem;
-      letter-spacing: -0.02em;
-    }
-
-    .stat-card span {
-      color: var(--wm-muted);
-      font-size: 0.85rem;
-    }
-
     @keyframes fadeUp {
       from {
         opacity: 0;
@@ -211,79 +174,6 @@ export class WishlistManagerPanel extends LitElement {
         opacity: 1;
         transform: translateY(0);
       }
-    }
-
-    .section-title {
-      font-size: 1.1rem;
-      font-weight: 700;
-      margin: 8px 0 12px;
-      letter-spacing: -0.01em;
-    }
-
-    .recent {
-      display: flex;
-      gap: 12px;
-      overflow-x: auto;
-      padding-bottom: 8px;
-      margin-bottom: 24px;
-      scroll-snap-type: x mandatory;
-    }
-
-    .recent-card {
-      flex: 0 0 220px;
-      scroll-snap-align: start;
-      background: var(--wm-card-bg);
-      border-radius: var(--wm-radius);
-      overflow: hidden;
-      border: 1px solid var(--wm-border);
-      box-shadow: var(--wm-shadow);
-      cursor: pointer;
-      transition: transform 0.2s ease;
-    }
-
-    .recent-card:hover {
-      transform: scale(1.02);
-    }
-
-    .recent-card img {
-      width: 100%;
-      height: 120px;
-      object-fit: cover;
-      background: color-mix(in srgb, var(--wm-muted) 12%, transparent);
-    }
-
-    .recent-card .meta {
-      padding: 10px 12px 12px;
-    }
-
-    .wishlists-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-
-    .chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 14px;
-      border-radius: 999px;
-      background: var(--wm-card-bg);
-      border: 1px solid var(--wm-border);
-      cursor: grab;
-      user-select: none;
-      transition: background 0.2s ease, border-color 0.2s ease;
-    }
-
-    .chip.active {
-      border-color: var(--wm-accent);
-      background: color-mix(in srgb, var(--wm-accent) 12%, transparent);
-    }
-
-    .chip ha-icon,
-    .chip mwc-icon {
-      --mdc-icon-size: 18px;
     }
 
     .grid {
@@ -534,12 +424,6 @@ export class WishlistManagerPanel extends LitElement {
       align-items: center;
     }
 
-    .error {
-      color: var(--error-color, #f44336);
-      margin: 8px 0;
-      font-size: 0.9rem;
-    }
-
     .empty {
       text-align: center;
       padding: 48px 16px;
@@ -548,6 +432,275 @@ export class WishlistManagerPanel extends LitElement {
 
     .fav {
       color: #ffc107;
+    }
+
+    .btn-danger {
+      background: var(--error-color, #f44336);
+      color: #fff;
+    }
+
+    .btn-icon {
+      min-width: 40px;
+      min-height: 40px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font: inherit;
+      font-size: 1.2rem;
+      line-height: 1;
+      border-radius: 12px;
+      background: transparent;
+      color: inherit;
+      border: 1px solid var(--wm-border);
+      cursor: pointer;
+    }
+
+    .btn-icon-small {
+      min-width: 28px;
+      min-height: 28px;
+      font-size: 0.9rem;
+      border: none;
+    }
+
+    .error {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 0 12px;
+      padding: 8px 8px 8px 14px;
+      border-radius: 12px;
+      color: var(--error-color, #f44336);
+      background: color-mix(in srgb, var(--error-color, #f44336) 10%, transparent);
+      font-size: 0.9rem;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--wm-border);
+    }
+
+    .tabs {
+      flex: 1;
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .tab {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border: none;
+      border-bottom: 3px solid transparent;
+      background: transparent;
+      color: var(--wm-muted);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab:hover {
+      color: var(--primary-text-color);
+    }
+
+    .tab.active {
+      color: var(--wm-accent);
+      border-bottom-color: var(--wm-accent);
+    }
+
+    .tab[draggable="true"] {
+      cursor: grab;
+    }
+
+    .tab-count {
+      font-size: 0.75rem;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--wm-muted) 15%, transparent);
+    }
+
+    .tab.active .tab-count {
+      background: color-mix(in srgb, var(--wm-accent) 15%, transparent);
+    }
+
+    .tab-add {
+      font-weight: 500;
+    }
+
+    .menu-wrap {
+      position: relative;
+      flex: 0 0 auto;
+      margin-bottom: 4px;
+    }
+
+    .menu-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 9;
+    }
+
+    .menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 4px);
+      z-index: 10;
+      min-width: 180px;
+      display: flex;
+      flex-direction: column;
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid var(--wm-border);
+      background: var(--card-background-color, var(--primary-background-color));
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    }
+
+    .menu button {
+      text-align: left;
+      padding: 10px 12px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .menu button:hover {
+      background: color-mix(in srgb, var(--wm-muted) 12%, transparent);
+    }
+
+    .menu button.danger {
+      color: var(--error-color, #f44336);
+    }
+
+    .share-box {
+      margin-bottom: 12px;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .filters input[type="search"],
+    .filters select {
+      border-radius: 12px;
+      border: 1px solid var(--wm-border);
+      padding: 9px 12px;
+      background: var(--wm-card-bg);
+      color: inherit;
+      font: inherit;
+    }
+
+    .filters input[type="search"] {
+      flex: 1 1 220px;
+      min-width: 0;
+    }
+
+    .segmented {
+      display: inline-flex;
+      max-width: 100%;
+      box-sizing: border-box;
+      overflow-x: auto;
+      scrollbar-width: none;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 12px;
+      border: 1px solid var(--wm-border);
+      background: var(--wm-card-bg);
+    }
+
+    .seg {
+      flex: 0 0 auto;
+      white-space: nowrap;
+      padding: 6px 12px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--wm-muted);
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .seg.active {
+      background: var(--wm-accent);
+      color: var(--text-primary-color, #fff);
+    }
+
+    .counters {
+      color: var(--wm-muted);
+      font-size: 0.85rem;
+      margin: 4px 2px 16px;
+    }
+
+    .fab {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 5;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 56px;
+      min-width: 56px;
+      justify-content: center;
+      padding: 0 20px;
+      border: none;
+      border-radius: 16px;
+      background: var(--wm-accent);
+      color: var(--text-primary-color, #fff);
+      font: inherit;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+
+    .fab-plus {
+      font-size: 1.6rem;
+      line-height: 1;
+    }
+
+    :host([narrow]) .fab {
+      right: 16px;
+      bottom: 16px;
+      padding: 0;
+    }
+
+    .dialog-backdrop {
+      z-index: 1100;
+    }
+
+    .dialog {
+      width: min(400px, 100%);
+    }
+
+    .dialog-message {
+      margin: 0 0 16px;
+      color: var(--wm-muted);
+      line-height: 1.45;
+    }
+
+    .dialog-actions {
+      justify-content: flex-end;
+      margin-top: 8px;
+    }
+
+    .empty p {
+      margin: 0 0 16px;
     }
 
     .mobile-topbar {
@@ -632,13 +785,23 @@ export class WishlistManagerPanel extends LitElement {
   connectedCallback(): void {
     super.connectedCallback();
     document.addEventListener("visibilitychange", this._onVisibilityChange);
+    document.addEventListener("keydown", this._onKeyDown);
     void this._refresh();
   }
 
   disconnectedCallback(): void {
     document.removeEventListener("visibilitychange", this._onVisibilityChange);
+    document.removeEventListener("keydown", this._onKeyDown);
     super.disconnectedCallback();
   }
+
+  /** Escape closes the topmost overlay: dialog, then list menu, then editor. */
+  private _onKeyDown = (ev: KeyboardEvent): void => {
+    if (ev.key !== "Escape") return;
+    if (this._dialog) this._closeDialog(null);
+    else if (this._listMenuOpen) this._listMenuOpen = false;
+    else if (this._editorOpen) this._closeEditor();
+  };
 
   /** Reload when the user comes back to the tab, to pick up changes made elsewhere. */
   private _onVisibilityChange = (): void => {
@@ -647,6 +810,11 @@ export class WishlistManagerPanel extends LitElement {
 
   updated(changed: Map<string, unknown>): void {
     super.updated(changed);
+    if (changed.has("_dialog") && this._dialog) {
+      this.shadowRoot
+        ?.querySelector<HTMLElement>(".dialog input, .dialog .btn-primary")
+        ?.focus();
+    }
     if (!changed.has("hass") || !this.hass) return;
     // HA replaces `hass` on every entity state change: only fetch until we have data.
     if (!this._snapshot && !this._refreshing) void this._refresh();
@@ -676,6 +844,10 @@ export class WishlistManagerPanel extends LitElement {
     try {
       const res = (await callWs(this.hass, { type: WS.LIST })) as StoreSnapshot;
       this._snapshot = res;
+      const selectedStillExists = res.wishlists.some(
+        (w) => w.id === this._selectedWishlistId
+      );
+      if (!selectedStillExists) this._selectedWishlistId = "all";
     } catch (e) {
       this._error = e instanceof Error ? e.message : String(e);
     } finally {
@@ -768,19 +940,6 @@ export class WishlistManagerPanel extends LitElement {
     return null;
   }
 
-  private _recentItems(): WishlistItemData[] {
-    if (!this._snapshot) return [];
-    const all: WishlistItemData[] = [];
-    for (const wl of this._snapshot.wishlists) {
-      for (const it of wl.items) {
-        if (!it.archived) all.push(it);
-      }
-    }
-    return all
-      .sort((a, b) => b.created_at.localeCompare(a.created_at))
-      .slice(0, 12);
-  }
-
   private async _mutate(
     fn: () => Promise<unknown>,
     refresh = true
@@ -864,10 +1023,11 @@ export class WishlistManagerPanel extends LitElement {
     };
 
     if (this._isNewItem) {
+      const wishlistId = String(fd.get("wishlist_id") || this._editingWishlistId);
       await this._mutate(() =>
         callWs(this.hass, {
           type: WS.CREATE_ITEM,
-          wishlist_id: this._editingWishlistId,
+          wishlist_id: wishlistId,
           ...payload,
         })
       );
@@ -892,8 +1052,13 @@ export class WishlistManagerPanel extends LitElement {
       this._isNewItem
     )
       return;
-    if (!confirm(this._t("confirm_delete_item", "Delete this item permanently?")))
-      return;
+    const confirmed = await this._openDialog({
+      title: this._t("delete_item_title", "Delete item?"),
+      message: this._t("confirm_delete_item", "Delete this item permanently?"),
+      confirmLabel: this._t("delete", "Delete"),
+      danger: true,
+    });
+    if (confirmed === null) return;
     await this._mutate(() =>
       callWs(this.hass, {
         type: WS.DELETE_ITEM,
@@ -927,45 +1092,82 @@ export class WishlistManagerPanel extends LitElement {
     );
   }
 
+  private _openDialog(request: DialogRequest): Promise<string | null> {
+    // A dialog that is still open is answered as cancelled before the new one shows.
+    this._dialog?.resolve(null);
+    return new Promise((resolve) => {
+      this._dialog = { ...request, resolve };
+    });
+  }
+
+  private _closeDialog(value: string | null): void {
+    const dialog = this._dialog;
+    this._dialog = null;
+    dialog?.resolve(value);
+  }
+
+  private _submitDialog(ev: Event): void {
+    ev.preventDefault();
+    if (!this._dialog) return;
+    if (this._dialog.inputValue === undefined) {
+      this._closeDialog("");
+      return;
+    }
+    const form = ev.target as HTMLFormElement;
+    const value = String(new FormData(form).get("value") || "").trim();
+    if (value) this._closeDialog(value);
+  }
+
   private async _createWishlist(): Promise<void> {
-    const name = prompt(
-      this._t("prompt_wishlist_name", "Wishlist name?"),
-      this._t("default_new_wishlist", "New wishlist")
-    );
-    if (!name || !this.hass) return;
-    await this._mutate(() =>
-      callWs(this.hass, {
+    if (!this.hass) return;
+    const name = await this._openDialog({
+      title: this._t("new_wishlist", "New wishlist"),
+      inputValue: "",
+      confirmLabel: this._t("create", "Create"),
+    });
+    if (!name) return;
+    await this._mutate(async () => {
+      const res = (await callWs(this.hass, {
         type: WS.CREATE_WL,
-        name: name.trim(),
+        name,
         icon: "mdi:gift-outline",
-      })
-    );
+      })) as { wishlist?: WishlistData };
+      if (res.wishlist) this._selectedWishlistId = res.wishlist.id;
+    });
   }
 
   private async _renameWishlist(wl: WishlistData): Promise<void> {
-    const name = prompt(this._t("prompt_rename_wishlist", "Rename wishlist"), wl.name);
-    if (!name || !this.hass) return;
+    this._listMenuOpen = false;
+    if (!this.hass) return;
+    const name = await this._openDialog({
+      title: this._t("prompt_rename_wishlist", "Rename wishlist"),
+      inputValue: wl.name,
+      confirmLabel: this._t("save", "Save"),
+    });
+    if (!name || name === wl.name) return;
     await this._mutate(() =>
       callWs(this.hass, {
         type: WS.UPDATE_WL,
         wishlist_id: wl.id,
-        name: name.trim(),
+        name,
       })
     );
   }
 
   private async _deleteWishlist(wl: WishlistData): Promise<void> {
-    if (
-      !confirm(
-        this._t(
-          "confirm_delete_wishlist",
-          'Delete wishlist "{name}" and all items?',
-          { name: wl.name }
-        )
-      )
-    )
-      return;
+    this._listMenuOpen = false;
     if (!this.hass) return;
+    const confirmed = await this._openDialog({
+      title: this._t("delete_wishlist_title", "Delete wishlist?"),
+      message: this._t(
+        "confirm_delete_wishlist",
+        'Delete wishlist "{name}" and all items?',
+        { name: wl.name }
+      ),
+      confirmLabel: this._t("delete", "Delete"),
+      danger: true,
+    });
+    if (confirmed === null) return;
     await this._mutate(() =>
       callWs(this.hass, {
         type: WS.DELETE_WL,
@@ -1148,6 +1350,7 @@ export class WishlistManagerPanel extends LitElement {
   }
 
   private async _enableShare(wl: WishlistData): Promise<void> {
+    this._listMenuOpen = false;
     if (!this.hass) return;
     try {
       const res = (await callWs(this.hass, {
@@ -1167,6 +1370,213 @@ export class WishlistManagerPanel extends LitElement {
     void navigator.clipboard.writeText(this._shareUrl);
   }
 
+  private _selectWishlist(id: string | "all"): void {
+    this._selectedWishlistId = id;
+    this._listMenuOpen = false;
+    this._shareUrl = null;
+  }
+
+  private _scopeLists(): WishlistData[] {
+    if (!this._snapshot) return [];
+    if (this._selectedWishlistId === "all") return this._snapshot.wishlists;
+    return this._snapshot.wishlists.filter(
+      (w) => w.id === this._selectedWishlistId
+    );
+  }
+
+  private _openCreateItemForSelection(): void {
+    const first = this._wishlistsSorted()[0];
+    const target =
+      this._selectedWishlistId === "all" ? first?.id : this._selectedWishlistId;
+    if (target) this._openCreateItem(target);
+  }
+
+  private _renderTab(
+    id: string | "all",
+    label: string,
+    count: number,
+    reorderable: boolean
+  ) {
+    const active = this._selectedWishlistId === id;
+    return html`
+      <button
+        type="button"
+        role="tab"
+        class="tab ${active ? "active" : ""}"
+        aria-selected=${active ? "true" : "false"}
+        draggable=${reorderable ? "true" : "false"}
+        @dragstart=${(e: DragEvent) => {
+          e.dataTransfer?.setData("text/wishlist-id", id);
+        }}
+        @dragover=${(e: DragEvent) => {
+          if (reorderable) e.preventDefault();
+        }}
+        @drop=${(e: DragEvent) => {
+          if (reorderable) void this._onDropWishlist(e, id);
+        }}
+        @click=${() => this._selectWishlist(id)}
+      >
+        <span class="tab-label">${label}</span>
+        <span class="tab-count">${count}</span>
+      </button>
+    `;
+  }
+
+  private _renderListMenu(wl: WishlistData) {
+    return html`
+      <div class="menu-wrap">
+        <button
+          type="button"
+          class="btn-icon"
+          aria-label=${this._t("list_menu", "List options")}
+          aria-haspopup="menu"
+          aria-expanded=${this._listMenuOpen ? "true" : "false"}
+          @click=${() => {
+            this._listMenuOpen = !this._listMenuOpen;
+          }}
+        >
+          ⋮
+        </button>
+        ${this._listMenuOpen
+          ? html`
+              <div
+                class="menu-scrim"
+                @click=${() => {
+                  this._listMenuOpen = false;
+                }}
+              ></div>
+              <div class="menu" role="menu">
+                <button
+                  type="button"
+                  role="menuitem"
+                  @click=${() => this._renameWishlist(wl)}
+                >
+                  ${this._t("rename", "Rename")}
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  @click=${() => this._enableShare(wl)}
+                >
+                  ${this._t("share_link", "Share link")}
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  class="danger"
+                  @click=${() => this._deleteWishlist(wl)}
+                >
+                  ${this._t("delete", "Delete")}
+                </button>
+              </div>
+            `
+          : nothing}
+      </div>
+    `;
+  }
+
+  private _renderStatusChips() {
+    const chips: { value: StatusFilter; label: string }[] = [
+      { value: "all", label: this._t("chip_all", "All") },
+      { value: "desired", label: this._t("stat_desired", "Desired") },
+      { value: "maybe", label: this._t("filter_maybe", "Maybe") },
+      { value: "purchased", label: this._t("stat_purchased", "Purchased") },
+      { value: "archived", label: this._t("chip_archived", "Archived") },
+    ];
+    return html`
+      <div class="segmented" role="group">
+        ${chips.map(
+          (c) => html`
+            <button
+              type="button"
+              class="seg ${this._filterStatus === c.value ? "active" : ""}"
+              aria-pressed=${this._filterStatus === c.value ? "true" : "false"}
+              @click=${() => {
+                this._filterStatus = c.value;
+              }}
+            >
+              ${c.label}
+            </button>
+          `
+        )}
+      </div>
+    `;
+  }
+
+  private _renderEmptyState(admin: boolean, hasLists: boolean) {
+    if (!hasLists) {
+      return html`
+        <div class="empty">
+          <p>${this._t("empty_no_lists", "No wishlists yet.")}</p>
+          ${admin
+            ? html`<button class="btn btn-primary" @click=${this._createWishlist}>
+                ${this._t("new_wishlist", "New wishlist")}
+              </button>`
+            : nothing}
+        </div>
+      `;
+    }
+    const scopeIsEmpty = countActiveItems(this._scopeLists()).total === 0;
+    const noFilters = this._filterStatus === "all" && !this._search.trim();
+    return html`
+      <div class="empty">
+        ${scopeIsEmpty && noFilters
+          ? this._t("empty_list", "Nothing here yet. Add your first item.")
+          : this._t("no_items_filter", "No items match your filters.")}
+      </div>
+    `;
+  }
+
+  private _renderDialog() {
+    const dialog = this._dialog;
+    if (!dialog) return nothing;
+    return html`
+      <div
+        class="modal-backdrop dialog-backdrop"
+        @click=${(e: Event) => {
+          if (e.target === e.currentTarget) this._closeDialog(null);
+        }}
+      >
+        <form
+          class="modal dialog"
+          role="dialog"
+          aria-modal="true"
+          @submit=${this._submitDialog}
+        >
+          <h2>${dialog.title}</h2>
+          ${dialog.message
+            ? html`<p class="dialog-message">${dialog.message}</p>`
+            : nothing}
+          ${dialog.inputValue !== undefined
+            ? html`<div class="field">
+                <input
+                  name="value"
+                  required
+                  aria-label=${dialog.title}
+                  .value=${dialog.inputValue}
+                />
+              </div>`
+            : nothing}
+          <div class="row dialog-actions">
+            <button
+              type="button"
+              class="btn btn-ghost"
+              @click=${() => this._closeDialog(null)}
+            >
+              ${this._t("cancel", "Cancel")}
+            </button>
+            <button
+              type="submit"
+              class="btn btn-primary ${dialog.danger ? "btn-danger" : ""}"
+            >
+              ${dialog.confirmLabel}
+            </button>
+          </div>
+        </form>
+      </div>
+    `;
+  }
+
   render() {
     if (!this.hass) {
       return html`<div class="empty">
@@ -1177,14 +1587,15 @@ export class WishlistManagerPanel extends LitElement {
       return html`<div class="empty">${this._t("loading", "Loading wishlists…")}</div>`;
     }
 
-    const stats = this._snapshot ? computeStats(this._snapshot) : null;
     const admin = isAdmin(this.hass);
     // Dragging only makes sense when the grid shows the saved order.
     const canReorder = this._sort === "manual";
+    const lists = this._wishlistsSorted();
+    const selectedList = lists.find((w) => w.id === this._selectedWishlistId);
+    const counts = countActiveItems(this._scopeLists());
+    const items = this._filteredItems();
 
     return html`
-      ${this._error ? html`<div class="error">${this._error}</div>` : nothing}
-
       ${this.narrow
         ? html`
             <div class="mobile-topbar">
@@ -1210,64 +1621,82 @@ export class WishlistManagerPanel extends LitElement {
           `
         : nothing}
 
-      <div class="toolbar">
+      ${this._error
+        ? html`<div class="error" role="alert">
+            <span>${this._error}</span>
+            <button
+              type="button"
+              class="btn-icon btn-icon-small"
+              aria-label=${this._t("close", "Close")}
+              @click=${() => {
+                this._error = null;
+              }}
+            >
+              ✕
+            </button>
+          </div>`
+        : nothing}
+
+      <header class="header">
+        <nav class="tabs" role="tablist">
+          ${this._renderTab(
+            "all",
+            this._t("tab_all", "All"),
+            countActiveItems(lists).total,
+            false
+          )}
+          ${lists.map((wl) =>
+            this._renderTab(wl.id, wl.name, countActiveItems([wl]).total, admin)
+          )}
+          ${admin
+            ? html`<button
+                type="button"
+                class="tab tab-add"
+                @click=${this._createWishlist}
+              >
+                + ${this._t("new_wishlist", "New wishlist")}
+              </button>`
+            : nothing}
+        </nav>
+        ${admin && selectedList ? this._renderListMenu(selectedList) : nothing}
+      </header>
+
+      ${this._shareUrl
+        ? html`
+            <div class="share-box field">
+              <label>${this._t("share_public_label", "Public link (read-only)")}</label>
+              <div class="row">
+                <input readonly style="flex:1" .value=${this._shareUrl} />
+                <button type="button" class="btn" @click=${this._copyShare}>
+                  ${this._t("copy", "Copy")}
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-ghost"
+                  @click=${() => {
+                    this._shareUrl = null;
+                  }}
+                >
+                  ${this._t("close", "Close")}
+                </button>
+              </div>
+            </div>
+          `
+        : nothing}
+
+      <div class="filters">
         <input
           type="search"
-          placeholder=${this._t(
-            "search_placeholder",
-            "Search title, notes, tags…"
-          )}
+          placeholder=${this._t("search_placeholder", "Search title, notes, tags…")}
           .value=${this._search}
           @input=${(e: Event) => {
             this._search = (e.target as HTMLInputElement).value;
           }}
         />
+        ${this._renderStatusChips()}
         <select
-          @change=${(e: Event) => {
-            this._filterStatus = (e.target as HTMLSelectElement)
-              .value as typeof this._filterStatus;
-          }}
-        >
-          <option value="all" ?selected=${this._filterStatus === "all"}>
-            ${this._t("filter_all_status", "All statuses")}
-          </option>
-          <option value="desired" ?selected=${this._filterStatus === "desired"}>
-            ${this._t("filter_desired", "Desired")}
-          </option>
-          <option value="maybe" ?selected=${this._filterStatus === "maybe"}>
-            ${this._t("filter_maybe", "Maybe")}
-          </option>
-          <option
-            value="purchased"
-            ?selected=${this._filterStatus === "purchased"}
-          >
-            ${this._t("filter_purchased", "Purchased")}
-          </option>
-          <option
-            value="archived"
-            ?selected=${this._filterStatus === "archived"}
-          >
-            ${this._t("filter_archived_only", "Archived only")}
-          </option>
-        </select>
-        <select
-          @change=${(e: Event) => {
-            this._selectedWishlistId = (e.target as HTMLSelectElement)
-              .value as typeof this._selectedWishlistId;
-          }}
-        >
-          <option value="all" ?selected=${this._selectedWishlistId === "all"}>
-            ${this._t("filter_all_lists", "All wishlists")}
-          </option>
-          ${this._wishlistsSorted().map(
-            (w) => html`
-              <option value=${w.id} ?selected=${this._selectedWishlistId === w.id}>
-                ${w.name}
-              </option>
-            `
-          )}
-        </select>
-        <select
+          class="sort"
+          aria-label=${this._t("label_sort", "Sort")}
           @change=${(e: Event) => {
             this._sort = (e.target as HTMLSelectElement).value as SortMode;
           }}
@@ -1288,160 +1717,28 @@ export class WishlistManagerPanel extends LitElement {
             ${this._t("sort_status", "Status")}
           </option>
         </select>
-        ${admin
-          ? html`<button class="btn btn-primary" @click=${this._createWishlist}>
-              ${this._t("new_wishlist", "New wishlist")}
-            </button>`
-          : nothing}
-        <button class="btn btn-ghost" @click=${() => this._refresh()}>
-          ${this._t("refresh", "Refresh")}
+        <button
+          type="button"
+          class="btn-icon"
+          aria-label=${this._t("refresh", "Refresh")}
+          title=${this._t("refresh", "Refresh")}
+          @click=${() => this._refresh()}
+        >
+          ⟳
         </button>
       </div>
 
-      ${!this.narrow && stats
-        ? html`
-            <div class="stats">
-              <div class="stat-card" style="animation-delay:0ms">
-                <b>${stats.total_items}</b
-                ><span>${this._t("stat_total", "Total items")}</span>
-              </div>
-              <div class="stat-card" style="animation-delay:40ms">
-                <b>${stats.purchased_items}</b
-                ><span>${this._t("stat_purchased", "Purchased")}</span>
-              </div>
-              <div class="stat-card" style="animation-delay:80ms">
-                <b>${stats.desired_items}</b
-                ><span>${this._t("stat_desired", "Desired")}</span>
-              </div>
-              <div class="stat-card" style="animation-delay:120ms">
-                <b>${stats.wishlist_count}</b
-                ><span>${this._t("stat_wishlists", "Wishlists")}</span>
-              </div>
-            </div>
-          `
+      ${lists.length > 0
+        ? html`<div class="counters">
+            ${this._t(
+              "counters",
+              "{total} items · {desired} desired · {maybe} maybe · {purchased} purchased",
+              counts
+            )}
+          </div>`
         : nothing}
-
-      ${!this.narrow
-        ? html`
-            <div class="section-title">
-              ${this._t("recently_added", "Recently added")}
-            </div>
-            <div class="recent">
-              ${this._recentItems().map(
-                (it) => html`
-                  <div
-                    class="recent-card"
-                    @click=${() => {
-                      const ctx = this._contextForItem(it.id);
-                      if (ctx) this._openEditItem(ctx.wishlist.id, ctx.item);
-                    }}
-                  >
-                    ${it.image_url
-                      ? html`<img src=${it.image_url} alt="" loading="lazy" />`
-                      : html`<div
-                          style="height:120px;background:var(--divider-color)"
-                        ></div>`}
-                    <div class="meta">
-                      <strong>${it.title}</strong>
-                      <div style="font-size:0.8rem;color:var(--wm-muted)">
-                        ${this._statusLabel(it.status)}
-                      </div>
-                    </div>
-                  </div>
-                `
-              )}
-            </div>
-          `
-        : nothing}
-
-      <div class="section-title">
-        ${this._t("section_wishlists", "Wishlists")}
-      </div>
-      <div class="wishlists-row">
-        ${this._wishlistsSorted().map(
-          (wl) => html`
-            <div
-              class="chip ${this._selectedWishlistId === wl.id ? "active" : ""}"
-              draggable=${admin}
-              @dragstart=${(e: DragEvent) => {
-                e.dataTransfer?.setData("text/wishlist-id", wl.id);
-              }}
-              @dragover=${(e: DragEvent) => e.preventDefault()}
-              @drop=${(e: DragEvent) => this._onDropWishlist(e, wl.id)}
-              @click=${() => {
-                this._selectedWishlistId = wl.id;
-              }}
-            >
-              <span>${wl.name}</span>
-              ${admin
-                ? html`
-                    <button
-                      class="btn btn-ghost"
-                      style="padding:2px 8px;font-size:0.7rem"
-                      @click=${(e: Event) => {
-                        e.stopPropagation();
-                        this._renameWishlist(wl);
-                      }}
-                    >
-                      ${this._t("rename", "Rename")}
-                    </button>
-                    <button
-                      class="btn btn-ghost"
-                      style="padding:2px 8px;font-size:0.7rem"
-                      @click=${(e: Event) => {
-                        e.stopPropagation();
-                        this._deleteWishlist(wl);
-                      }}
-                    >
-                      ${this._t("delete", "Delete")}
-                    </button>
-                    <button
-                      class="btn btn-ghost"
-                      style="padding:2px 8px;font-size:0.7rem"
-                      @click=${(e: Event) => {
-                        e.stopPropagation();
-                        void this._enableShare(wl);
-                      }}
-                    >
-                      ${this._t("share_link", "Share link")}
-                    </button>
-                  `
-                : nothing}
-            </div>
-          `
-        )}
-      </div>
-
-      ${this._shareUrl
-        ? html`
-            <div class="field">
-              <label>${this._t("share_public_label", "Public link (read-only)")}</label>
-              <div class="row">
-                <input
-                  readonly
-                  style="flex:1"
-                  .value=${this._shareUrl}
-                />
-                <button type="button" class="btn" @click=${this._copyShare}>
-                  ${this._t("copy", "Copy")}
-                </button>
-                <button
-                  type="button"
-                  class="btn btn-ghost"
-                  @click=${() => {
-                    this._shareUrl = null;
-                  }}
-                >
-                  ${this._t("close", "Close")}
-                </button>
-              </div>
-            </div>
-          `
-        : nothing}
-
-      <div class="section-title">${this._t("section_items", "Items")}</div>
       <div class="grid">
-        ${this._filteredItems().map((it) => {
+        ${items.map((it) => {
           const ctx = this._contextForItem(it.id);
           if (!ctx) return nothing;
           const { wishlist: wl } = ctx;
@@ -1522,32 +1819,21 @@ export class WishlistManagerPanel extends LitElement {
         })}
       </div>
 
-      ${this._filteredItems().length === 0
-        ? html`<div class="empty">
-            ${this._t("no_items_filter", "No items match your filters.")}
-          </div>`
-        : nothing}
+      ${items.length === 0 ? this._renderEmptyState(admin, lists.length > 0) : nothing}
 
-      ${this._selectedWishlistId !== "all"
-        ? html`
-            <div style="margin-top:20px">
-              <button
-                class="btn btn-primary"
-                @click=${() =>
-                  this._openCreateItem(this._selectedWishlistId as string)}
-              >
-                ${this._t("add_item_this_list", "Add item to this list")}
-              </button>
-            </div>
-          `
-        : html`
-            <div class="empty">
-              ${this._t(
-                "pick_wishlist_hint",
-                "Select a specific wishlist to add items, or use the wishlist chips above."
-              )}
-            </div>
-          `}
+      ${lists.length > 0
+        ? html`<button
+            type="button"
+            class="fab"
+            aria-label=${this._t("add_item", "Add item")}
+            @click=${() => this._openCreateItemForSelection()}
+          >
+            <span class="fab-plus">+</span>
+            ${this.narrow
+              ? nothing
+              : html`<span>${this._t("add_item", "Add item")}</span>`}
+          </button>`
+        : nothing}
 
       ${this._editorOpen
         ? html`
@@ -1564,6 +1850,21 @@ export class WishlistManagerPanel extends LitElement {
                     : this._t("editor_edit", "Edit item")}
                 </h2>
                 <form id="editor-form" @submit=${this._saveEditor}>
+                  ${this._isNewItem
+                    ? html`<div class="field">
+                        <label>${this._t("label_wishlist", "List")}</label>
+                        <select name="wishlist_id">
+                          ${lists.map(
+                            (w) => html`<option
+                              value=${w.id}
+                              ?selected=${w.id === this._editingWishlistId}
+                            >
+                              ${w.name}
+                            </option>`
+                          )}
+                        </select>
+                      </div>`
+                    : nothing}
                   <div class="field">
                     <label>${this._t("label_title", "Title")}</label>
                     <input
@@ -1738,6 +2039,8 @@ ${this._editingItem?.notes ?? ""}</textarea>
             </div>
           `
         : nothing}
+
+      ${this._renderDialog()}
     `;
   }
 }
