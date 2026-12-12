@@ -190,7 +190,7 @@ export class WishlistManagerPanel extends LitElement {
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      min-height: 280px;
+      cursor: pointer;
       transition: transform 0.2s ease, box-shadow 0.25s ease;
       animation: fadeUp 0.45s ease both;
     }
@@ -218,47 +218,91 @@ export class WishlistManagerPanel extends LitElement {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      display: block;
     }
 
-    .badge {
+    .hero-placeholder {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.5rem;
+      font-weight: 700;
+      color: color-mix(in srgb, var(--wm-accent) 55%, transparent);
+      user-select: none;
+    }
+
+    .item-card.status-purchased .hero {
+      opacity: 0.55;
+    }
+
+    .hero-btn {
       position: absolute;
       top: 10px;
-      right: 10px;
-      padding: 4px 10px;
+      width: 36px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
       border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      background: rgba(0, 0, 0, 0.55);
+      background: rgba(0, 0, 0, 0.45);
       color: #fff;
+      font: inherit;
+      font-size: 1.15rem;
+      line-height: 1;
+      text-decoration: none;
+      cursor: pointer;
       backdrop-filter: blur(6px);
     }
 
-    .badge.desired {
-      background: rgba(76, 175, 80, 0.9);
+    .hero-btn:hover {
+      background: rgba(0, 0, 0, 0.65);
     }
 
-    .badge.maybe {
-      background: rgba(255, 152, 0, 0.95);
+    .fav-toggle {
+      left: 10px;
     }
 
-    .badge.purchased {
-      background: rgba(33, 150, 243, 0.95);
+    .fav-toggle.on {
+      color: #ffc107;
+    }
+
+    .link-btn {
+      right: 10px;
     }
 
     .item-body {
-      padding: 14px 16px 16px;
+      padding: 12px 16px 16px;
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
+    }
+
+    .item-list-name {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--wm-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
 
     .item-title {
+      padding: 0;
+      border: none;
+      background: none;
+      color: inherit;
+      text-align: left;
+      font: inherit;
       font-weight: 700;
       font-size: 1.05rem;
       line-height: 1.3;
+      cursor: inherit;
+    }
+
+    .item-card.status-purchased .item-title {
+      color: var(--wm-muted);
     }
 
     .item-desc {
@@ -266,21 +310,14 @@ export class WishlistManagerPanel extends LitElement {
       font-size: 0.88rem;
       line-height: 1.45;
       display: -webkit-box;
-      -webkit-line-clamp: 3;
+      -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
 
-    .item-desc.item-desc-link {
-      color: var(--wm-accent);
-      cursor: pointer;
-      text-decoration: underline;
-      text-decoration-thickness: 1px;
-      text-underline-offset: 2px;
-    }
-
-    .item-desc.item-desc-link:hover {
-      filter: brightness(1.08);
+    .item-price {
+      font-weight: 700;
+      font-size: 1.05rem;
     }
 
     .wm-file-upload {
@@ -306,7 +343,6 @@ export class WishlistManagerPanel extends LitElement {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-top: auto;
     }
 
     .tag {
@@ -317,15 +353,47 @@ export class WishlistManagerPanel extends LitElement {
       color: var(--wm-muted);
     }
 
-    .actions {
+    .status-seg {
       display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
+      gap: 2px;
+      margin-top: auto;
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--wm-border);
+      cursor: default;
     }
 
-    .actions .btn {
-      padding: 6px 12px;
+    .status-opt {
+      flex: 1;
+      padding: 7px 4px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--wm-muted);
+      font: inherit;
       font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .status-opt:hover {
+      background: color-mix(in srgb, var(--wm-muted) 12%, transparent);
+    }
+
+    .status-opt.active {
+      color: #fff;
+    }
+
+    .status-opt.desired.active {
+      background: #43a047;
+    }
+
+    .status-opt.maybe.active {
+      background: #fb8c00;
+    }
+
+    .status-opt.purchased.active {
+      background: #1e88e5;
     }
 
     .modal-backdrop {
@@ -430,9 +498,6 @@ export class WishlistManagerPanel extends LitElement {
       color: var(--wm-muted);
     }
 
-    .fav {
-      color: #ffc107;
-    }
 
     .btn-danger {
       background: var(--error-color, #f44336);
@@ -756,12 +821,6 @@ export class WishlistManagerPanel extends LitElement {
     params?: Record<string, string | number>
   ): string {
     return wmLoc(this.hass, subkey, fallback, params);
-  }
-
-  private _statusLabel(s: string): string {
-    if (s === "purchased") return this._t("status_purchased", "Purchased");
-    if (s === "maybe") return this._t("status_maybe", "Maybe");
-    return this._t("status_desired", "Desired");
   }
 
   /**
@@ -1251,18 +1310,140 @@ export class WishlistManagerPanel extends LitElement {
     }
   }
 
-  private _openExternalLink(url: string): void {
-    const u = url.trim();
-    if (!u || !/^https?:\/\//i.test(u)) return;
-    window.open(u, "_blank", "noopener,noreferrer");
+  private async _toggleFavorite(
+    wishlistId: string,
+    item: WishlistItemData
+  ): Promise<void> {
+    if (!this.hass) return;
+    const favorite = !item.favorite;
+    await this._mutateOptimistic(
+      (snapshot) => {
+        const local = snapshot.wishlists
+          .find((w) => w.id === wishlistId)
+          ?.items.find((i) => i.id === item.id);
+        if (local) local.favorite = favorite;
+      },
+      () =>
+        callWs(this.hass, {
+          type: WS.UPDATE_ITEM,
+          wishlist_id: wishlistId,
+          item_id: item.id,
+          favorite,
+        })
+    );
   }
 
-  private _onItemDescriptionClick(ev: Event, externalUrl: string): void {
-    const u = String(externalUrl || "").trim();
-    if (!u) return;
-    ev.preventDefault();
-    ev.stopPropagation();
-    this._openExternalLink(u);
+  private _renderItemCard(
+    it: WishlistItemData,
+    wl: WishlistData,
+    canReorder: boolean,
+    showListName: boolean
+  ) {
+    const link = it.external_url.trim();
+    const safeLink = /^https?:\/\//i.test(link) ? link : "";
+    // Clicks on the card's own controls must not also open the editor.
+    const stop = (e: Event) => e.stopPropagation();
+    const statuses: { value: ItemStatus; label: string }[] = [
+      { value: "desired", label: this._t("action_desired", "Desired") },
+      { value: "maybe", label: this._t("action_maybe", "Maybe") },
+      { value: "purchased", label: this._t("action_got_it", "Got it") },
+    ];
+    return html`
+      <article
+        class="item-card status-${it.status} ${canReorder ? "reorderable" : ""}"
+        draggable=${canReorder ? "true" : "false"}
+        @dragstart=${(e: DragEvent) => {
+          e.dataTransfer?.setData("text/item-id", it.id);
+        }}
+        @dragover=${(e: DragEvent) => {
+          if (canReorder) e.preventDefault();
+        }}
+        @drop=${(e: DragEvent) => {
+          if (canReorder) void this._onDropItem(e, wl.id, it.id);
+        }}
+        @click=${() => this._openEditItem(wl.id, it)}
+      >
+        <div class="hero">
+          ${it.image_url
+            ? html`<img src=${it.image_url} alt="" loading="lazy" />`
+            : html`<div class="hero-placeholder" aria-hidden="true">
+                ${it.title.trim().charAt(0).toUpperCase()}
+              </div>`}
+          <button
+            type="button"
+            class="hero-btn fav-toggle ${it.favorite ? "on" : ""}"
+            aria-pressed=${it.favorite ? "true" : "false"}
+            aria-label=${this._t("favorite", "Favorite")}
+            title=${this._t("favorite", "Favorite")}
+            @click=${(e: Event) => {
+              stop(e);
+              void this._toggleFavorite(wl.id, it);
+            }}
+          >
+            ${it.favorite ? "★" : "☆"}
+          </button>
+          ${safeLink
+            ? html`<a
+                class="hero-btn link-btn"
+                href=${safeLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label=${this._t("open_item_link", "Open product link")}
+                title=${this._t("open_item_link", "Open product link")}
+                @click=${stop}
+              >
+                ↗
+              </a>`
+            : nothing}
+        </div>
+        <div class="item-body">
+          ${showListName
+            ? html`<div class="item-list-name">${wl.name}</div>`
+            : nothing}
+          <button
+            type="button"
+            class="item-title"
+            aria-label=${this._t("edit_item_named", "Edit {title}", {
+              title: it.title,
+            })}
+          >
+            ${it.title}
+          </button>
+          ${it.description
+            ? html`<div class="item-desc">${it.description}</div>`
+            : nothing}
+          ${it.price != null
+            ? html`<div class="item-price">${this._formatPrice(it.price)}</div>`
+            : nothing}
+          ${it.tags.length
+            ? html`<div class="item-meta">
+                ${it.tags.map((t) => html`<span class="tag">${t}</span>`)}
+              </div>`
+            : nothing}
+          <div
+            class="status-seg"
+            role="group"
+            aria-label=${this._t("label_status", "Status")}
+            @click=${stop}
+          >
+            ${statuses.map(
+              (s) => html`
+                <button
+                  type="button"
+                  class="status-opt ${s.value} ${it.status === s.value
+                    ? "active"
+                    : ""}"
+                  aria-pressed=${it.status === s.value ? "true" : "false"}
+                  @click=${() => this._quickSetStatus(wl.id, it, s.value)}
+                >
+                  ${s.label}
+                </button>
+              `
+            )}
+          </div>
+        </div>
+      </article>
+    `;
   }
 
   private async _uploadItemImage(ev: Event): Promise<void> {
@@ -1741,81 +1922,12 @@ export class WishlistManagerPanel extends LitElement {
         ${items.map((it) => {
           const ctx = this._contextForItem(it.id);
           if (!ctx) return nothing;
-          const { wishlist: wl } = ctx;
-          return html`
-            <div
-              class="item-card ${canReorder ? "reorderable" : ""}"
-              draggable=${canReorder ? "true" : "false"}
-              @dragstart=${(e: DragEvent) => {
-                e.dataTransfer?.setData("text/item-id", it.id);
-              }}
-              @dragover=${(e: DragEvent) => {
-                if (canReorder) e.preventDefault();
-              }}
-              @drop=${(e: DragEvent) => {
-                if (canReorder) void this._onDropItem(e, wl.id, it.id);
-              }}
-            >
-              <div class="hero">
-                ${it.image_url
-                  ? html`<img src=${it.image_url} alt="" loading="lazy" />`
-                  : nothing}
-                <span class="badge ${it.status}"
-                  >${this._statusLabel(it.status)}</span
-                >
-              </div>
-              <div class="item-body">
-                <div class="item-title">
-                  ${it.favorite ? html`<span class="fav">★</span> ` : nothing}${it.title}
-                </div>
-                <div
-                  class="item-desc ${it.external_url ? "item-desc-link" : ""}"
-                  title=${it.external_url
-                    ? this._t("open_item_link", "Open product link")
-                    : ""}
-                  @click=${(e: Event) =>
-                    this._onItemDescriptionClick(e, it.external_url)}
-                >
-                  ${it.description || this._t("dash", "—")}
-                </div>
-                ${it.price != null
-                  ? html`<div style="font-weight:600">
-                      ${this._formatPrice(it.price)}
-                    </div>`
-                  : nothing}
-                <div class="item-meta">
-                  ${it.tags.map((t) => html`<span class="tag">${t}</span>`)}
-                </div>
-                <div class="actions">
-                  <button
-                    class="btn"
-                    @click=${() => this._openEditItem(wl.id, it)}
-                  >
-                    ${this._t("edit", "Edit")}
-                  </button>
-                  <button
-                    class="btn btn-ghost"
-                    @click=${() => this._quickSetStatus(wl.id, it, "desired")}
-                  >
-                    ${this._t("action_desired", "Desired")}
-                  </button>
-                  <button
-                    class="btn btn-ghost"
-                    @click=${() => this._quickSetStatus(wl.id, it, "maybe")}
-                  >
-                    ${this._t("action_maybe", "Maybe")}
-                  </button>
-                  <button
-                    class="btn btn-ghost"
-                    @click=${() =>
-                      this._quickSetStatus(wl.id, it, "purchased")}
-                  >
-                    ${this._t("action_got_it", "Got it")}
-                  </button>
-                </div>
-              </div>
-            </div>
-          `;
+          return this._renderItemCard(
+            it,
+            ctx.wishlist,
+            canReorder,
+            this._selectedWishlistId === "all"
+          );
         })}
       </div>
 

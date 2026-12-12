@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Final
 
 DOMAIN: Final = "wishlist_manager"
-INTEGRATION_VERSION: Final = "1.5.0"
+INTEGRATION_VERSION: Final = "1.6.0"
 STORAGE_KEY: Final = f"{DOMAIN}"
 STORAGE_VERSION: Final = 1
 

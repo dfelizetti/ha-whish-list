@@ -135,7 +135,6 @@
     "share_public_label": "Public link (read-only)",
     "copy": "Copy",
     "close": "Close",
-    "edit": "Edit",
     "action_desired": "Desired",
     "action_maybe": "Maybe",
     "action_got_it": "Got it",
@@ -163,11 +162,7 @@
     "prompt_rename_wishlist": "Rename wishlist",
     "confirm_delete_wishlist": "Delete wishlist \"{name}\" and all items?",
     "error_add_link_first": "Add a link first.",
-    "status_desired": "Desired",
-    "status_maybe": "Maybe",
-    "status_purchased": "Purchased",
     "open_item_link": "Open product link",
-    "dash": "—",
     "create": "Create",
     "delete_wishlist_title": "Delete wishlist?",
     "delete_item_title": "Delete item?",
@@ -180,6 +175,7 @@
     "label_sort": "Sort",
     "counters": "{total} items · {desired} desired · {maybe} maybe · {purchased} purchased",
     "add_item": "Add item",
-    "label_wishlist": "List"
+    "label_wishlist": "List",
+    "edit_item_named": "Edit {title}"
   }
 }

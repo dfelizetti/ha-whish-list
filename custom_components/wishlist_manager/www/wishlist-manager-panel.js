@@ -3,18 +3,18 @@
  * Copyright 2019 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const V = globalThis, X = V.ShadowRoot && (V.ShadyCSS === void 0 || V.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, tt = Symbol(), ot = /* @__PURE__ */ new WeakMap();
-let wt = class {
+const q = globalThis, Z = q.ShadowRoot && (q.ShadyCSS === void 0 || q.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, J = Symbol(), at = /* @__PURE__ */ new WeakMap();
+let $t = class {
   constructor(t, e, s) {
-    if (this._$cssResult$ = !0, s !== tt) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
+    if (this._$cssResult$ = !0, s !== J) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
     this.cssText = t, this.t = e;
   }
   get styleSheet() {
     let t = this.o;
     const e = this.t;
-    if (X && t === void 0) {
+    if (Z && t === void 0) {
       const s = e !== void 0 && e.length === 1;
-      s && (t = ot.get(e)), t === void 0 && ((this.o = t = new CSSStyleSheet()).replaceSync(this.cssText), s && ot.set(e, t));
+      s && (t = at.get(e)), t === void 0 && ((this.o = t = new CSSStyleSheet()).replaceSync(this.cssText), s && at.set(e, t));
     }
     return t;
   }
@@ -22,33 +22,33 @@ let wt = class {
     return this.cssText;
   }
 };
-const kt = (i) => new wt(typeof i == "string" ? i : i + "", void 0, tt), It = (i, ...t) => {
-  const e = i.length === 1 ? i[0] : t.reduce((s, r, a) => s + ((n) => {
-    if (n._$cssResult$ === !0) return n.cssText;
-    if (typeof n == "number") return n;
-    throw Error("Value passed to 'css' function must be a 'css' function result: " + n + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
+const St = (i) => new $t(typeof i == "string" ? i : i + "", void 0, J), At = (i, ...t) => {
+  const e = i.length === 1 ? i[0] : t.reduce((s, r, a) => s + ((o) => {
+    if (o._$cssResult$ === !0) return o.cssText;
+    if (typeof o == "number") return o;
+    throw Error("Value passed to 'css' function must be a 'css' function result: " + o + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
   })(r) + i[a + 1], i[0]);
-  return new wt(e, i, tt);
-}, Ct = (i, t) => {
-  if (X) i.adoptedStyleSheets = t.map((e) => e instanceof CSSStyleSheet ? e : e.styleSheet);
+  return new $t(e, i, J);
+}, kt = (i, t) => {
+  if (Z) i.adoptedStyleSheets = t.map((e) => e instanceof CSSStyleSheet ? e : e.styleSheet);
   else for (const e of t) {
-    const s = document.createElement("style"), r = V.litNonce;
+    const s = document.createElement("style"), r = q.litNonce;
     r !== void 0 && s.setAttribute("nonce", r), s.textContent = e.cssText, i.appendChild(s);
   }
-}, lt = X ? (i) => i : (i) => i instanceof CSSStyleSheet ? ((t) => {
+}, ot = Z ? (i) => i : (i) => i instanceof CSSStyleSheet ? ((t) => {
   let e = "";
   for (const s of t.cssRules) e += s.cssText;
-  return kt(e);
+  return St(e);
 })(i) : i;
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const { is: Ot, defineProperty: Dt, getOwnPropertyDescriptor: Tt, getOwnPropertyNames: Pt, getOwnPropertySymbols: Mt, getPrototypeOf: Ut } = Object, S = globalThis, ht = S.trustedTypes, Wt = ht ? ht.emptyScript : "", Y = S.reactiveElementPolyfillSupport, W = (i, t) => i, B = { toAttribute(i, t) {
+const { is: It, defineProperty: Ct, getOwnPropertyDescriptor: Ot, getOwnPropertyNames: Tt, getOwnPropertySymbols: Dt, getPrototypeOf: Pt } = Object, x = globalThis, nt = x.trustedTypes, Mt = nt ? nt.emptyScript : "", G = x.reactiveElementPolyfillSupport, M = (i, t) => i, F = { toAttribute(i, t) {
   switch (t) {
     case Boolean:
-      i = i ? Wt : null;
+      i = i ? Mt : null;
       break;
     case Object:
     case Array:
@@ -73,44 +73,44 @@ const { is: Ot, defineProperty: Dt, getOwnPropertyDescriptor: Tt, getOwnProperty
       }
   }
   return e;
-} }, et = (i, t) => !Ot(i, t), dt = { attribute: !0, type: String, converter: B, reflect: !1, useDefault: !1, hasChanged: et };
-Symbol.metadata ?? (Symbol.metadata = Symbol("metadata")), S.litPropertyMetadata ?? (S.litPropertyMetadata = /* @__PURE__ */ new WeakMap());
-let T = class extends HTMLElement {
+} }, X = (i, t) => !It(i, t), lt = { attribute: !0, type: String, converter: F, reflect: !1, useDefault: !1, hasChanged: X };
+Symbol.metadata ?? (Symbol.metadata = Symbol("metadata")), x.litPropertyMetadata ?? (x.litPropertyMetadata = /* @__PURE__ */ new WeakMap());
+let O = class extends HTMLElement {
   static addInitializer(t) {
     this._$Ei(), (this.l ?? (this.l = [])).push(t);
   }
   static get observedAttributes() {
     return this.finalize(), this._$Eh && [...this._$Eh.keys()];
   }
-  static createProperty(t, e = dt) {
+  static createProperty(t, e = lt) {
     if (e.state && (e.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(t) && ((e = Object.create(e)).wrapped = !0), this.elementProperties.set(t, e), !e.noAccessor) {
       const s = Symbol(), r = this.getPropertyDescriptor(t, s, e);
-      r !== void 0 && Dt(this.prototype, t, r);
+      r !== void 0 && Ct(this.prototype, t, r);
     }
   }
   static getPropertyDescriptor(t, e, s) {
-    const { get: r, set: a } = Tt(this.prototype, t) ?? { get() {
+    const { get: r, set: a } = Ot(this.prototype, t) ?? { get() {
       return this[e];
-    }, set(n) {
-      this[e] = n;
+    }, set(o) {
+      this[e] = o;
     } };
-    return { get: r, set(n) {
+    return { get: r, set(o) {
       const l = r == null ? void 0 : r.call(this);
-      a == null || a.call(this, n), this.requestUpdate(t, l, s);
+      a == null || a.call(this, o), this.requestUpdate(t, l, s);
     }, configurable: !0, enumerable: !0 };
   }
   static getPropertyOptions(t) {
-    return this.elementProperties.get(t) ?? dt;
+    return this.elementProperties.get(t) ?? lt;
   }
   static _$Ei() {
-    if (this.hasOwnProperty(W("elementProperties"))) return;
-    const t = Ut(this);
+    if (this.hasOwnProperty(M("elementProperties"))) return;
+    const t = Pt(this);
     t.finalize(), t.l !== void 0 && (this.l = [...t.l]), this.elementProperties = new Map(t.elementProperties);
   }
   static finalize() {
-    if (this.hasOwnProperty(W("finalized"))) return;
-    if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(W("properties"))) {
-      const e = this.properties, s = [...Pt(e), ...Mt(e)];
+    if (this.hasOwnProperty(M("finalized"))) return;
+    if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(M("properties"))) {
+      const e = this.properties, s = [...Tt(e), ...Dt(e)];
       for (const r of s) this.createProperty(r, e[r]);
     }
     const t = this[Symbol.metadata];
@@ -129,8 +129,8 @@ let T = class extends HTMLElement {
     const e = [];
     if (Array.isArray(t)) {
       const s = new Set(t.flat(1 / 0).reverse());
-      for (const r of s) e.unshift(lt(r));
-    } else t !== void 0 && e.push(lt(t));
+      for (const r of s) e.unshift(ot(r));
+    } else t !== void 0 && e.push(ot(t));
     return e;
   }
   static _$Eu(t, e) {
@@ -159,7 +159,7 @@ let T = class extends HTMLElement {
   }
   createRenderRoot() {
     const t = this.shadowRoot ?? this.attachShadow(this.constructor.shadowRootOptions);
-    return Ct(t, this.constructor.elementStyles), t;
+    return kt(t, this.constructor.elementStyles), t;
   }
   connectedCallback() {
     var t;
@@ -184,31 +184,31 @@ let T = class extends HTMLElement {
     var a;
     const s = this.constructor.elementProperties.get(t), r = this.constructor._$Eu(t, s);
     if (r !== void 0 && s.reflect === !0) {
-      const n = (((a = s.converter) == null ? void 0 : a.toAttribute) !== void 0 ? s.converter : B).toAttribute(e, s.type);
-      this._$Em = t, n == null ? this.removeAttribute(r) : this.setAttribute(r, n), this._$Em = null;
+      const o = (((a = s.converter) == null ? void 0 : a.toAttribute) !== void 0 ? s.converter : F).toAttribute(e, s.type);
+      this._$Em = t, o == null ? this.removeAttribute(r) : this.setAttribute(r, o), this._$Em = null;
     }
   }
   _$AK(t, e) {
-    var a, n;
+    var a, o;
     const s = this.constructor, r = s._$Eh.get(t);
     if (r !== void 0 && this._$Em !== r) {
-      const l = s.getPropertyOptions(r), o = typeof l.converter == "function" ? { fromAttribute: l.converter } : ((a = l.converter) == null ? void 0 : a.fromAttribute) !== void 0 ? l.converter : B;
+      const l = s.getPropertyOptions(r), n = typeof l.converter == "function" ? { fromAttribute: l.converter } : ((a = l.converter) == null ? void 0 : a.fromAttribute) !== void 0 ? l.converter : F;
       this._$Em = r;
-      const c = o.fromAttribute(e, l.type);
-      this[r] = c ?? ((n = this._$Ej) == null ? void 0 : n.get(r)) ?? c, this._$Em = null;
+      const d = n.fromAttribute(e, l.type);
+      this[r] = d ?? ((o = this._$Ej) == null ? void 0 : o.get(r)) ?? d, this._$Em = null;
     }
   }
   requestUpdate(t, e, s, r = !1, a) {
-    var n;
+    var o;
     if (t !== void 0) {
       const l = this.constructor;
-      if (r === !1 && (a = this[t]), s ?? (s = l.getPropertyOptions(t)), !((s.hasChanged ?? et)(a, e) || s.useDefault && s.reflect && a === ((n = this._$Ej) == null ? void 0 : n.get(t)) && !this.hasAttribute(l._$Eu(t, s)))) return;
+      if (r === !1 && (a = this[t]), s ?? (s = l.getPropertyOptions(t)), !((s.hasChanged ?? X)(a, e) || s.useDefault && s.reflect && a === ((o = this._$Ej) == null ? void 0 : o.get(t)) && !this.hasAttribute(l._$Eu(t, s)))) return;
       this.C(t, e, s);
     }
     this.isUpdatePending === !1 && (this._$ES = this._$EP());
   }
-  C(t, e, { useDefault: s, reflect: r, wrapped: a }, n) {
-    s && !(this._$Ej ?? (this._$Ej = /* @__PURE__ */ new Map())).has(t) && (this._$Ej.set(t, n ?? e ?? this[t]), a !== !0 || n !== void 0) || (this._$AL.has(t) || (this.hasUpdated || s || (e = void 0), this._$AL.set(t, e)), r === !0 && this._$Em !== t && (this._$Eq ?? (this._$Eq = /* @__PURE__ */ new Set())).add(t));
+  C(t, e, { useDefault: s, reflect: r, wrapped: a }, o) {
+    s && !(this._$Ej ?? (this._$Ej = /* @__PURE__ */ new Map())).has(t) && (this._$Ej.set(t, o ?? e ?? this[t]), a !== !0 || o !== void 0) || (this._$AL.has(t) || (this.hasUpdated || s || (e = void 0), this._$AL.set(t, e)), r === !0 && this._$Em !== t && (this._$Eq ?? (this._$Eq = /* @__PURE__ */ new Set())).add(t));
   }
   async _$EP() {
     this.isUpdatePending = !0;
@@ -228,13 +228,13 @@ let T = class extends HTMLElement {
     if (!this.isUpdatePending) return;
     if (!this.hasUpdated) {
       if (this.renderRoot ?? (this.renderRoot = this.createRenderRoot()), this._$Ep) {
-        for (const [a, n] of this._$Ep) this[a] = n;
+        for (const [a, o] of this._$Ep) this[a] = o;
         this._$Ep = void 0;
       }
       const r = this.constructor.elementProperties;
-      if (r.size > 0) for (const [a, n] of r) {
-        const { wrapped: l } = n, o = this[a];
-        l !== !0 || this._$AL.has(a) || o === void 0 || this.C(a, void 0, n, o);
+      if (r.size > 0) for (const [a, o] of r) {
+        const { wrapped: l } = o, n = this[a];
+        l !== !0 || this._$AL.has(a) || n === void 0 || this.C(a, void 0, o, n);
       }
     }
     let t = !1;
@@ -278,76 +278,76 @@ let T = class extends HTMLElement {
   firstUpdated(t) {
   }
 };
-T.elementStyles = [], T.shadowRootOptions = { mode: "open" }, T[W("elementProperties")] = /* @__PURE__ */ new Map(), T[W("finalized")] = /* @__PURE__ */ new Map(), Y == null || Y({ ReactiveElement: T }), (S.reactiveElementVersions ?? (S.reactiveElementVersions = [])).push("2.1.2");
+O.elementStyles = [], O.shadowRootOptions = { mode: "open" }, O[M("elementProperties")] = /* @__PURE__ */ new Map(), O[M("finalized")] = /* @__PURE__ */ new Map(), G == null || G({ ReactiveElement: O }), (x.reactiveElementVersions ?? (x.reactiveElementVersions = [])).push("2.1.2");
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const R = globalThis, ct = (i) => i, G = R.trustedTypes, pt = G ? G.createPolicy("lit-html", { createHTML: (i) => i }) : void 0, xt = "$lit$", E = `lit$${Math.random().toFixed(9).slice(2)}$`, Et = "?" + E, Rt = `<${Et}>`, O = document, L = () => O.createComment(""), z = (i) => i === null || typeof i != "object" && typeof i != "function", it = Array.isArray, Nt = (i) => it(i) || typeof (i == null ? void 0 : i[Symbol.iterator]) == "function", Q = `[ 	
-\f\r]`, U = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, ut = /-->/g, _t = />/g, k = RegExp(`>|${Q}(?:([^\\s"'>=/]+)(${Q}*=${Q}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), mt = /'/g, ft = /"/g, St = /^(?:script|style|textarea|title)$/i, Lt = (i) => (t, ...e) => ({ _$litType$: i, strings: t, values: e }), _ = Lt(1), P = Symbol.for("lit-noChange"), d = Symbol.for("lit-nothing"), gt = /* @__PURE__ */ new WeakMap(), I = O.createTreeWalker(O, 129);
-function At(i, t) {
-  if (!it(i) || !i.hasOwnProperty("raw")) throw Error("invalid template strings array");
-  return pt !== void 0 ? pt.createHTML(t) : t;
+const U = globalThis, ht = (i) => i, V = U.trustedTypes, dt = V ? V.createPolicy("lit-html", { createHTML: (i) => i }) : void 0, yt = "$lit$", w = `lit$${Math.random().toFixed(9).slice(2)}$`, wt = "?" + w, Ut = `<${wt}>`, I = document, N = () => I.createComment(""), R = (i) => i === null || typeof i != "object" && typeof i != "function", tt = Array.isArray, Wt = (i) => tt(i) || typeof (i == null ? void 0 : i[Symbol.iterator]) == "function", K = `[ 	
+\f\r]`, P = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, ct = /-->/g, pt = />/g, S = RegExp(`>|${K}(?:([^\\s"'>=/]+)(${K}*=${K}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`, "g"), ut = /'/g, mt = /"/g, xt = /^(?:script|style|textarea|title)$/i, Nt = (i) => (t, ...e) => ({ _$litType$: i, strings: t, values: e }), p = Nt(1), T = Symbol.for("lit-noChange"), h = Symbol.for("lit-nothing"), _t = /* @__PURE__ */ new WeakMap(), A = I.createTreeWalker(I, 129);
+function Et(i, t) {
+  if (!tt(i) || !i.hasOwnProperty("raw")) throw Error("invalid template strings array");
+  return dt !== void 0 ? dt.createHTML(t) : t;
 }
-const zt = (i, t) => {
+const Rt = (i, t) => {
   const e = i.length - 1, s = [];
-  let r, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", n = U;
+  let r, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", o = P;
   for (let l = 0; l < e; l++) {
-    const o = i[l];
-    let c, u, p = -1, g = 0;
-    for (; g < o.length && (n.lastIndex = g, u = n.exec(o), u !== null); ) g = n.lastIndex, n === U ? u[1] === "!--" ? n = ut : u[1] !== void 0 ? n = _t : u[2] !== void 0 ? (St.test(u[2]) && (r = RegExp("</" + u[2], "g")), n = k) : u[3] !== void 0 && (n = k) : n === k ? u[0] === ">" ? (n = r ?? U, p = -1) : u[1] === void 0 ? p = -2 : (p = n.lastIndex - u[2].length, c = u[1], n = u[3] === void 0 ? k : u[3] === '"' ? ft : mt) : n === ft || n === mt ? n = k : n === ut || n === _t ? n = U : (n = k, r = void 0);
-    const y = n === k && i[l + 1].startsWith("/>") ? " " : "";
-    a += n === U ? o + Rt : p >= 0 ? (s.push(c), o.slice(0, p) + xt + o.slice(p) + E + y) : o + E + (p === -2 ? l : y);
+    const n = i[l];
+    let d, u, c = -1, g = 0;
+    for (; g < n.length && (o.lastIndex = g, u = o.exec(n), u !== null); ) g = o.lastIndex, o === P ? u[1] === "!--" ? o = ct : u[1] !== void 0 ? o = pt : u[2] !== void 0 ? (xt.test(u[2]) && (r = RegExp("</" + u[2], "g")), o = S) : u[3] !== void 0 && (o = S) : o === S ? u[0] === ">" ? (o = r ?? P, c = -1) : u[1] === void 0 ? c = -2 : (c = o.lastIndex - u[2].length, d = u[1], o = u[3] === void 0 ? S : u[3] === '"' ? mt : ut) : o === mt || o === ut ? o = S : o === ct || o === pt ? o = P : (o = S, r = void 0);
+    const y = o === S && i[l + 1].startsWith("/>") ? " " : "";
+    a += o === P ? n + Ut : c >= 0 ? (s.push(d), n.slice(0, c) + yt + n.slice(c) + w + y) : n + w + (c === -2 ? l : y);
   }
-  return [At(i, a + (i[e] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), s];
+  return [Et(i, a + (i[e] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), s];
 };
-class H {
+class L {
   constructor({ strings: t, _$litType$: e }, s) {
     let r;
     this.parts = [];
-    let a = 0, n = 0;
-    const l = t.length - 1, o = this.parts, [c, u] = zt(t, e);
-    if (this.el = H.createElement(c, s), I.currentNode = this.el.content, e === 2 || e === 3) {
-      const p = this.el.content.firstChild;
-      p.replaceWith(...p.childNodes);
+    let a = 0, o = 0;
+    const l = t.length - 1, n = this.parts, [d, u] = Rt(t, e);
+    if (this.el = L.createElement(d, s), A.currentNode = this.el.content, e === 2 || e === 3) {
+      const c = this.el.content.firstChild;
+      c.replaceWith(...c.childNodes);
     }
-    for (; (r = I.nextNode()) !== null && o.length < l; ) {
+    for (; (r = A.nextNode()) !== null && n.length < l; ) {
       if (r.nodeType === 1) {
-        if (r.hasAttributes()) for (const p of r.getAttributeNames()) if (p.endsWith(xt)) {
-          const g = u[n++], y = r.getAttribute(p).split(E), A = /([.?@])?(.*)/.exec(g);
-          o.push({ type: 1, index: a, name: A[2], strings: y, ctor: A[1] === "." ? jt : A[1] === "?" ? qt : A[1] === "@" ? Ft : K }), r.removeAttribute(p);
-        } else p.startsWith(E) && (o.push({ type: 6, index: a }), r.removeAttribute(p));
-        if (St.test(r.tagName)) {
-          const p = r.textContent.split(E), g = p.length - 1;
+        if (r.hasAttributes()) for (const c of r.getAttributeNames()) if (c.endsWith(yt)) {
+          const g = u[o++], y = r.getAttribute(c).split(w), E = /([.?@])?(.*)/.exec(g);
+          n.push({ type: 1, index: a, name: E[2], strings: y, ctor: E[1] === "." ? zt : E[1] === "?" ? Ht : E[1] === "@" ? jt : B }), r.removeAttribute(c);
+        } else c.startsWith(w) && (n.push({ type: 6, index: a }), r.removeAttribute(c));
+        if (xt.test(r.tagName)) {
+          const c = r.textContent.split(w), g = c.length - 1;
           if (g > 0) {
-            r.textContent = G ? G.emptyScript : "";
-            for (let y = 0; y < g; y++) r.append(p[y], L()), I.nextNode(), o.push({ type: 2, index: ++a });
-            r.append(p[g], L());
+            r.textContent = V ? V.emptyScript : "";
+            for (let y = 0; y < g; y++) r.append(c[y], N()), A.nextNode(), n.push({ type: 2, index: ++a });
+            r.append(c[g], N());
           }
         }
-      } else if (r.nodeType === 8) if (r.data === Et) o.push({ type: 2, index: a });
+      } else if (r.nodeType === 8) if (r.data === wt) n.push({ type: 2, index: a });
       else {
-        let p = -1;
-        for (; (p = r.data.indexOf(E, p + 1)) !== -1; ) o.push({ type: 7, index: a }), p += E.length - 1;
+        let c = -1;
+        for (; (c = r.data.indexOf(w, c + 1)) !== -1; ) n.push({ type: 7, index: a }), c += w.length - 1;
       }
       a++;
     }
   }
   static createElement(t, e) {
-    const s = O.createElement("template");
+    const s = I.createElement("template");
     return s.innerHTML = t, s;
   }
 }
-function M(i, t, e = i, s) {
-  var n, l;
-  if (t === P) return t;
-  let r = s !== void 0 ? (n = e._$Co) == null ? void 0 : n[s] : e._$Cl;
-  const a = z(t) ? void 0 : t._$litDirective$;
-  return (r == null ? void 0 : r.constructor) !== a && ((l = r == null ? void 0 : r._$AO) == null || l.call(r, !1), a === void 0 ? r = void 0 : (r = new a(i), r._$AT(i, e, s)), s !== void 0 ? (e._$Co ?? (e._$Co = []))[s] = r : e._$Cl = r), r !== void 0 && (t = M(i, r._$AS(i, t.values), r, s)), t;
+function D(i, t, e = i, s) {
+  var o, l;
+  if (t === T) return t;
+  let r = s !== void 0 ? (o = e._$Co) == null ? void 0 : o[s] : e._$Cl;
+  const a = R(t) ? void 0 : t._$litDirective$;
+  return (r == null ? void 0 : r.constructor) !== a && ((l = r == null ? void 0 : r._$AO) == null || l.call(r, !1), a === void 0 ? r = void 0 : (r = new a(i), r._$AT(i, e, s)), s !== void 0 ? (e._$Co ?? (e._$Co = []))[s] = r : e._$Cl = r), r !== void 0 && (t = D(i, r._$AS(i, t.values), r, s)), t;
 }
-class Ht {
+class Lt {
   constructor(t, e) {
     this._$AV = [], this._$AN = void 0, this._$AD = t, this._$AM = e;
   }
@@ -358,30 +358,30 @@ class Ht {
     return this._$AM._$AU;
   }
   u(t) {
-    const { el: { content: e }, parts: s } = this._$AD, r = ((t == null ? void 0 : t.creationScope) ?? O).importNode(e, !0);
-    I.currentNode = r;
-    let a = I.nextNode(), n = 0, l = 0, o = s[0];
-    for (; o !== void 0; ) {
-      if (n === o.index) {
-        let c;
-        o.type === 2 ? c = new j(a, a.nextSibling, this, t) : o.type === 1 ? c = new o.ctor(a, o.name, o.strings, this, t) : o.type === 6 && (c = new Vt(a, this, t)), this._$AV.push(c), o = s[++l];
+    const { el: { content: e }, parts: s } = this._$AD, r = ((t == null ? void 0 : t.creationScope) ?? I).importNode(e, !0);
+    A.currentNode = r;
+    let a = A.nextNode(), o = 0, l = 0, n = s[0];
+    for (; n !== void 0; ) {
+      if (o === n.index) {
+        let d;
+        n.type === 2 ? d = new z(a, a.nextSibling, this, t) : n.type === 1 ? d = new n.ctor(a, n.name, n.strings, this, t) : n.type === 6 && (d = new qt(a, this, t)), this._$AV.push(d), n = s[++l];
       }
-      n !== (o == null ? void 0 : o.index) && (a = I.nextNode(), n++);
+      o !== (n == null ? void 0 : n.index) && (a = A.nextNode(), o++);
     }
-    return I.currentNode = O, r;
+    return A.currentNode = I, r;
   }
   p(t) {
     let e = 0;
     for (const s of this._$AV) s !== void 0 && (s.strings !== void 0 ? (s._$AI(t, s, e), e += s.strings.length - 2) : s._$AI(t[e])), e++;
   }
 }
-class j {
+class z {
   get _$AU() {
     var t;
     return ((t = this._$AM) == null ? void 0 : t._$AU) ?? this._$Cv;
   }
   constructor(t, e, s, r) {
-    this.type = 2, this._$AH = d, this._$AN = void 0, this._$AA = t, this._$AB = e, this._$AM = s, this.options = r, this._$Cv = (r == null ? void 0 : r.isConnected) ?? !0;
+    this.type = 2, this._$AH = h, this._$AN = void 0, this._$AA = t, this._$AB = e, this._$AM = s, this.options = r, this._$Cv = (r == null ? void 0 : r.isConnected) ?? !0;
   }
   get parentNode() {
     let t = this._$AA.parentNode;
@@ -395,7 +395,7 @@ class j {
     return this._$AB;
   }
   _$AI(t, e = this) {
-    t = M(this, t, e), z(t) ? t === d || t == null || t === "" ? (this._$AH !== d && this._$AR(), this._$AH = d) : t !== this._$AH && t !== P && this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : Nt(t) ? this.k(t) : this._(t);
+    t = D(this, t, e), R(t) ? t === h || t == null || t === "" ? (this._$AH !== h && this._$AR(), this._$AH = h) : t !== this._$AH && t !== T && this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : Wt(t) ? this.k(t) : this._(t);
   }
   O(t) {
     return this._$AA.parentNode.insertBefore(t, this._$AB);
@@ -404,33 +404,33 @@ class j {
     this._$AH !== t && (this._$AR(), this._$AH = this.O(t));
   }
   _(t) {
-    this._$AH !== d && z(this._$AH) ? this._$AA.nextSibling.data = t : this.T(O.createTextNode(t)), this._$AH = t;
+    this._$AH !== h && R(this._$AH) ? this._$AA.nextSibling.data = t : this.T(I.createTextNode(t)), this._$AH = t;
   }
   $(t) {
     var a;
-    const { values: e, _$litType$: s } = t, r = typeof s == "number" ? this._$AC(t) : (s.el === void 0 && (s.el = H.createElement(At(s.h, s.h[0]), this.options)), s);
+    const { values: e, _$litType$: s } = t, r = typeof s == "number" ? this._$AC(t) : (s.el === void 0 && (s.el = L.createElement(Et(s.h, s.h[0]), this.options)), s);
     if (((a = this._$AH) == null ? void 0 : a._$AD) === r) this._$AH.p(e);
     else {
-      const n = new Ht(r, this), l = n.u(this.options);
-      n.p(e), this.T(l), this._$AH = n;
+      const o = new Lt(r, this), l = o.u(this.options);
+      o.p(e), this.T(l), this._$AH = o;
     }
   }
   _$AC(t) {
-    let e = gt.get(t.strings);
-    return e === void 0 && gt.set(t.strings, e = new H(t)), e;
+    let e = _t.get(t.strings);
+    return e === void 0 && _t.set(t.strings, e = new L(t)), e;
   }
   k(t) {
-    it(this._$AH) || (this._$AH = [], this._$AR());
+    tt(this._$AH) || (this._$AH = [], this._$AR());
     const e = this._$AH;
     let s, r = 0;
-    for (const a of t) r === e.length ? e.push(s = new j(this.O(L()), this.O(L()), this, this.options)) : s = e[r], s._$AI(a), r++;
+    for (const a of t) r === e.length ? e.push(s = new z(this.O(N()), this.O(N()), this, this.options)) : s = e[r], s._$AI(a), r++;
     r < e.length && (this._$AR(s && s._$AB.nextSibling, r), e.length = r);
   }
   _$AR(t = this._$AA.nextSibling, e) {
     var s;
     for ((s = this._$AP) == null ? void 0 : s.call(this, !1, !0, e); t !== this._$AB; ) {
-      const r = ct(t).nextSibling;
-      ct(t).remove(), t = r;
+      const r = ht(t).nextSibling;
+      ht(t).remove(), t = r;
     }
   }
   setConnected(t) {
@@ -438,7 +438,7 @@ class j {
     this._$AM === void 0 && (this._$Cv = t, (e = this._$AP) == null || e.call(this, t));
   }
 }
-class K {
+class B {
   get tagName() {
     return this.element.tagName;
   }
@@ -446,46 +446,46 @@ class K {
     return this._$AM._$AU;
   }
   constructor(t, e, s, r, a) {
-    this.type = 1, this._$AH = d, this._$AN = void 0, this.element = t, this.name = e, this._$AM = r, this.options = a, s.length > 2 || s[0] !== "" || s[1] !== "" ? (this._$AH = Array(s.length - 1).fill(new String()), this.strings = s) : this._$AH = d;
+    this.type = 1, this._$AH = h, this._$AN = void 0, this.element = t, this.name = e, this._$AM = r, this.options = a, s.length > 2 || s[0] !== "" || s[1] !== "" ? (this._$AH = Array(s.length - 1).fill(new String()), this.strings = s) : this._$AH = h;
   }
   _$AI(t, e = this, s, r) {
     const a = this.strings;
-    let n = !1;
-    if (a === void 0) t = M(this, t, e, 0), n = !z(t) || t !== this._$AH && t !== P, n && (this._$AH = t);
+    let o = !1;
+    if (a === void 0) t = D(this, t, e, 0), o = !R(t) || t !== this._$AH && t !== T, o && (this._$AH = t);
     else {
       const l = t;
-      let o, c;
-      for (t = a[0], o = 0; o < a.length - 1; o++) c = M(this, l[s + o], e, o), c === P && (c = this._$AH[o]), n || (n = !z(c) || c !== this._$AH[o]), c === d ? t = d : t !== d && (t += (c ?? "") + a[o + 1]), this._$AH[o] = c;
+      let n, d;
+      for (t = a[0], n = 0; n < a.length - 1; n++) d = D(this, l[s + n], e, n), d === T && (d = this._$AH[n]), o || (o = !R(d) || d !== this._$AH[n]), d === h ? t = h : t !== h && (t += (d ?? "") + a[n + 1]), this._$AH[n] = d;
     }
-    n && !r && this.j(t);
+    o && !r && this.j(t);
   }
   j(t) {
-    t === d ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, t ?? "");
+    t === h ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, t ?? "");
   }
 }
-class jt extends K {
+class zt extends B {
   constructor() {
     super(...arguments), this.type = 3;
   }
   j(t) {
-    this.element[this.name] = t === d ? void 0 : t;
+    this.element[this.name] = t === h ? void 0 : t;
   }
 }
-class qt extends K {
+class Ht extends B {
   constructor() {
     super(...arguments), this.type = 4;
   }
   j(t) {
-    this.element.toggleAttribute(this.name, !!t && t !== d);
+    this.element.toggleAttribute(this.name, !!t && t !== h);
   }
 }
-class Ft extends K {
+class jt extends B {
   constructor(t, e, s, r, a) {
     super(t, e, s, r, a), this.type = 5;
   }
   _$AI(t, e = this) {
-    if ((t = M(this, t, e, 0) ?? d) === P) return;
-    const s = this._$AH, r = t === d && s !== d || t.capture !== s.capture || t.once !== s.once || t.passive !== s.passive, a = t !== d && (s === d || r);
+    if ((t = D(this, t, e, 0) ?? h) === T) return;
+    const s = this._$AH, r = t === h && s !== h || t.capture !== s.capture || t.once !== s.once || t.passive !== s.passive, a = t !== h && (s === h || r);
     r && this.element.removeEventListener(this.name, this, s), a && this.element.addEventListener(this.name, this, t), this._$AH = t;
   }
   handleEvent(t) {
@@ -493,7 +493,7 @@ class Ft extends K {
     typeof this._$AH == "function" ? this._$AH.call(((e = this.options) == null ? void 0 : e.host) ?? this.element, t) : this._$AH.handleEvent(t);
   }
 }
-class Vt {
+class qt {
   constructor(t, e, s) {
     this.element = t, this.type = 6, this._$AN = void 0, this._$AM = e, this.options = s;
   }
@@ -501,17 +501,17 @@ class Vt {
     return this._$AM._$AU;
   }
   _$AI(t) {
-    M(this, t);
+    D(this, t);
   }
 }
-const Z = R.litHtmlPolyfillSupport;
-Z == null || Z(H, j), (R.litHtmlVersions ?? (R.litHtmlVersions = [])).push("3.3.2");
-const Bt = (i, t, e) => {
+const Y = U.litHtmlPolyfillSupport;
+Y == null || Y(L, z), (U.litHtmlVersions ?? (U.litHtmlVersions = [])).push("3.3.2");
+const Ft = (i, t, e) => {
   const s = (e == null ? void 0 : e.renderBefore) ?? t;
   let r = s._$litPart$;
   if (r === void 0) {
     const a = (e == null ? void 0 : e.renderBefore) ?? null;
-    s._$litPart$ = r = new j(t.insertBefore(L(), a), a, void 0, e ?? {});
+    s._$litPart$ = r = new z(t.insertBefore(N(), a), a, void 0, e ?? {});
   }
   return r._$AI(i), r;
 };
@@ -520,8 +520,8 @@ const Bt = (i, t, e) => {
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const C = globalThis;
-class N extends T {
+const k = globalThis;
+class W extends O {
   constructor() {
     super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
   }
@@ -532,7 +532,7 @@ class N extends T {
   }
   update(t) {
     const e = this.render();
-    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(t), this._$Do = Bt(e, this.renderRoot, this.renderOptions);
+    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(t), this._$Do = Ft(e, this.renderRoot, this.renderOptions);
   }
   connectedCallback() {
     var t;
@@ -543,20 +543,20 @@ class N extends T {
     super.disconnectedCallback(), (t = this._$Do) == null || t.setConnected(!1);
   }
   render() {
-    return P;
+    return T;
   }
 }
-var yt;
-N._$litElement$ = !0, N.finalized = !0, (yt = C.litElementHydrateSupport) == null || yt.call(C, { LitElement: N });
-const J = C.litElementPolyfillSupport;
-J == null || J({ LitElement: N });
-(C.litElementVersions ?? (C.litElementVersions = [])).push("4.2.2");
+var vt;
+W._$litElement$ = !0, W.finalized = !0, (vt = k.litElementHydrateSupport) == null || vt.call(k, { LitElement: W });
+const Q = k.litElementPolyfillSupport;
+Q == null || Q({ LitElement: W });
+(k.litElementVersions ?? (k.litElementVersions = [])).push("4.2.2");
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const Gt = (i) => (t, e) => {
+const Vt = (i) => (t, e) => {
   e !== void 0 ? e.addInitializer(() => {
     customElements.define(i, t);
   }) : customElements.define(i, t);
@@ -566,31 +566,31 @@ const Gt = (i) => (t, e) => {
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const Kt = { attribute: !0, type: String, converter: B, reflect: !1, hasChanged: et }, Yt = (i = Kt, t, e) => {
+const Bt = { attribute: !0, type: String, converter: F, reflect: !1, hasChanged: X }, Gt = (i = Bt, t, e) => {
   const { kind: s, metadata: r } = e;
   let a = globalThis.litPropertyMetadata.get(r);
   if (a === void 0 && globalThis.litPropertyMetadata.set(r, a = /* @__PURE__ */ new Map()), s === "setter" && ((i = Object.create(i)).wrapped = !0), a.set(e.name, i), s === "accessor") {
-    const { name: n } = e;
+    const { name: o } = e;
     return { set(l) {
-      const o = t.get.call(this);
-      t.set.call(this, l), this.requestUpdate(n, o, i, !0, l);
+      const n = t.get.call(this);
+      t.set.call(this, l), this.requestUpdate(o, n, i, !0, l);
     }, init(l) {
-      return l !== void 0 && this.C(n, void 0, i, l), l;
+      return l !== void 0 && this.C(o, void 0, i, l), l;
     } };
   }
   if (s === "setter") {
-    const { name: n } = e;
+    const { name: o } = e;
     return function(l) {
-      const o = this[n];
-      t.call(this, l), this.requestUpdate(n, o, i, !0, l);
+      const n = this[o];
+      t.call(this, l), this.requestUpdate(o, n, i, !0, l);
     };
   }
   throw Error("Unsupported decorator location: " + s);
 };
-function q(i) {
-  return (t, e) => typeof e == "object" ? Yt(i, t, e) : ((s, r, a) => {
-    const n = r.hasOwnProperty(a);
-    return r.constructor.createProperty(a, s), n ? Object.getOwnPropertyDescriptor(r, a) : void 0;
+function H(i) {
+  return (t, e) => typeof e == "object" ? Gt(i, t, e) : ((s, r, a) => {
+    const o = r.hasOwnProperty(a);
+    return r.constructor.createProperty(a, s), o ? Object.getOwnPropertyDescriptor(r, a) : void 0;
   })(i, t, e);
 }
 /**
@@ -599,34 +599,34 @@ function q(i) {
  * SPDX-License-Identifier: BSD-3-Clause
  */
 function b(i) {
-  return q({ ...i, state: !0, attribute: !1 });
+  return H({ ...i, state: !0, attribute: !1 });
 }
-const Qt = "wishlist_manager";
-function Zt(i, t, e, s) {
-  if (!i) return bt(e, s);
-  const r = `component.${Qt}.panel.${t}`;
+const Kt = "wishlist_manager";
+function Yt(i, t, e, s) {
+  if (!i) return ft(e, s);
+  const r = `component.${Kt}.panel.${t}`;
   let a = e;
   if (typeof i.localize == "function")
     try {
-      const n = i.localize(r);
-      typeof n == "string" && n.trim() !== "" && n !== r && (a = n);
+      const o = i.localize(r);
+      typeof o == "string" && o.trim() !== "" && o !== r && (a = o);
     } catch {
     }
-  return bt(a, s);
+  return ft(a, s);
 }
-function bt(i, t) {
+function ft(i, t) {
   if (!t) return i;
   let e = i;
   for (const [s, r] of Object.entries(t))
     e = e.replaceAll(`{${s}}`, String(r));
   return e;
 }
-var Jt = Object.defineProperty, Xt = Object.getOwnPropertyDescriptor, f = (i, t, e, s) => {
-  for (var r = s > 1 ? void 0 : s ? Xt(t, e) : t, a = i.length - 1, n; a >= 0; a--)
-    (n = i[a]) && (r = (s ? n(t, e, r) : n(r)) || r);
-  return s && r && Jt(t, e, r), r;
+var Qt = Object.defineProperty, Zt = Object.getOwnPropertyDescriptor, f = (i, t, e, s) => {
+  for (var r = s > 1 ? void 0 : s ? Zt(t, e) : t, a = i.length - 1, o; a >= 0; a--)
+    (o = i[a]) && (r = (s ? o(t, e, r) : o(r)) || r);
+  return s && r && Qt(t, e, r), r;
 };
-const $ = {
+const v = {
   LIST: "wishlist_manager/wishlists/list",
   CREATE_WL: "wishlist_manager/wishlists/create",
   UPDATE_WL: "wishlist_manager/wishlists/update",
@@ -640,24 +640,24 @@ const $ = {
   SET_STATUS: "wishlist_manager/items/set_status",
   FETCH_META: "wishlist_manager/metadata/fetch"
 };
-async function v(i, t) {
+async function $(i, t) {
   return typeof i.callWS == "function" ? i.callWS(t) : i.connection.sendMessagePromise(t);
 }
-function $t(i) {
+function gt(i) {
   const t = i.user;
   return !!(t != null && t.is_admin || t != null && t.is_owner);
 }
-function vt(i) {
+function bt(i) {
   return i === "desired" ? 0 : i === "maybe" ? 1 : 2;
 }
-function F(i) {
+function j(i) {
   const t = { total: 0, desired: 0, maybe: 0, purchased: 0 };
   for (const e of i)
     for (const s of e.items)
       s.archived || (t.total += 1, s.status === "purchased" ? t.purchased += 1 : s.status === "maybe" ? t.maybe += 1 : t.desired += 1);
   return t;
 }
-let m = class extends N {
+let _ = class extends W {
   constructor() {
     super(...arguments), this.narrow = !1, this._snapshot = null, this._loading = !0, this._error = null, this._selectedWishlistId = "all", this._filterStatus = "all", this._search = "", this._sort = "manual", this._editorOpen = !1, this._editingWishlistId = null, this._editingItem = null, this._isNewItem = !1, this._shareUrl = null, this._dialog = null, this._listMenuOpen = !1, this._onKeyDown = (i) => {
       i.key === "Escape" && (this._dialog ? this._closeDialog(null) : this._listMenuOpen ? this._listMenuOpen = !1 : this._editorOpen && this._closeEditor());
@@ -666,10 +666,7 @@ let m = class extends N {
     }, this._refreshing = !1, this._refreshQueued = !1;
   }
   _t(i, t, e) {
-    return Zt(this.hass, i, t, e);
-  }
-  _statusLabel(i) {
-    return i === "purchased" ? this._t("status_purchased", "Purchased") : i === "maybe" ? this._t("status_maybe", "Maybe") : this._t("status_desired", "Desired");
+    return Yt(this.hass, i, t, e);
   }
   /**
    * HA hides the default hamburger on some custom-panel routes on mobile.
@@ -707,7 +704,7 @@ let m = class extends N {
       }
       this._refreshing = !0, this._loading = !0, this._error = null;
       try {
-        const i = await v(this.hass, { type: $.LIST });
+        const i = await $(this.hass, { type: v.LIST });
         this._snapshot = i, i.wishlists.some(
           (e) => e.id === this._selectedWishlistId
         ) || (this._selectedWishlistId = "all");
@@ -730,21 +727,21 @@ let m = class extends N {
       (l) => l.id === this._selectedWishlistId
     ), e = [];
     for (const l of t)
-      for (const o of l.items) {
+      for (const n of l.items) {
         if (this._filterStatus === "archived") {
-          if (!o.archived) continue;
-        } else if (o.archived)
+          if (!n.archived) continue;
+        } else if (n.archived)
           continue;
-        this._filterStatus !== "all" && this._filterStatus !== "archived" && o.status !== this._filterStatus || i && !`${o.title} ${o.description} ${o.notes} ${o.tags.join(" ")}`.toLowerCase().includes(i) || e.push({ wl: l, item: o });
+        this._filterStatus !== "all" && this._filterStatus !== "archived" && n.status !== this._filterStatus || i && !`${n.title} ${n.description} ${n.notes} ${n.tags.join(" ")}`.toLowerCase().includes(i) || e.push({ wl: l, item: n });
       }
-    const s = (l, o) => l.title.localeCompare(o.title), r = (l, o) => o.created_at.localeCompare(l.created_at), a = (l, o) => l.created_at.localeCompare(o.created_at), n = (l, o) => vt(l.status) - vt(o.status) || l.title.localeCompare(o.title);
+    const s = (l, n) => l.title.localeCompare(n.title), r = (l, n) => n.created_at.localeCompare(l.created_at), a = (l, n) => l.created_at.localeCompare(n.created_at), o = (l, n) => bt(l.status) - bt(n.status) || l.title.localeCompare(n.title);
     if (this._sort === "manual") {
-      const l = new Map(t.map((o, c) => [o.id, c]));
+      const l = new Map(t.map((n, d) => [n.id, d]));
       return e.sort(
-        (o, c) => l.get(o.wl.id) - l.get(c.wl.id) || o.item.sort_order - c.item.sort_order || a(o.item, c.item)
-      ), e.map((o) => o.item);
+        (n, d) => l.get(n.wl.id) - l.get(d.wl.id) || n.item.sort_order - d.item.sort_order || a(n.item, d.item)
+      ), e.map((n) => n.item);
     }
-    return e.sort((l, o) => this._sort === "alpha" ? s(l.item, o.item) : this._sort === "oldest" ? a(l.item, o.item) : this._sort === "status" ? n(l.item, o.item) : r(l.item, o.item)), e.map((l) => l.item);
+    return e.sort((l, n) => this._sort === "alpha" ? s(l.item, n.item) : this._sort === "oldest" ? a(l.item, n.item) : this._sort === "status" ? o(l.item, n.item) : r(l.item, n.item)), e.map((l) => l.item);
   }
   _contextForItem(i) {
     if (!this._snapshot) return null;
@@ -799,8 +796,8 @@ let m = class extends N {
       price: (() => {
         const a = String(e.get("price") || "").trim();
         if (!a) return null;
-        const n = Number(a);
-        return Number.isFinite(n) ? n : null;
+        const o = Number(a);
+        return Number.isFinite(o) ? o : null;
       })(),
       tags: String(e.get("tags") || "").split(",").map((a) => a.trim()).filter(Boolean),
       favorite: e.get("favorite") === "on",
@@ -809,15 +806,15 @@ let m = class extends N {
     if (this._isNewItem) {
       const a = String(e.get("wishlist_id") || this._editingWishlistId);
       await this._mutate(
-        () => v(this.hass, {
-          type: $.CREATE_ITEM,
+        () => $(this.hass, {
+          type: v.CREATE_ITEM,
           wishlist_id: a,
           ...r
         })
       );
     } else this._editingItem && await this._mutate(
-      () => v(this.hass, {
-        type: $.UPDATE_ITEM,
+      () => $(this.hass, {
+        type: v.UPDATE_ITEM,
         wishlist_id: this._editingWishlistId,
         item_id: this._editingItem.id,
         ...r
@@ -832,8 +829,8 @@ let m = class extends N {
       confirmLabel: this._t("delete", "Delete"),
       danger: !0
     }) === null || (await this._mutate(
-      () => v(this.hass, {
-        type: $.DELETE_ITEM,
+      () => $(this.hass, {
+        type: v.DELETE_ITEM,
         wishlist_id: this._editingWishlistId,
         item_id: this._editingItem.id
       })
@@ -843,11 +840,11 @@ let m = class extends N {
     !this.hass || t.status === e || await this._mutateOptimistic(
       (s) => {
         var a;
-        const r = (a = s.wishlists.find((n) => n.id === i)) == null ? void 0 : a.items.find((n) => n.id === t.id);
+        const r = (a = s.wishlists.find((o) => o.id === i)) == null ? void 0 : a.items.find((o) => o.id === t.id);
         r && (r.status = e);
       },
-      () => v(this.hass, {
-        type: $.SET_STATUS,
+      () => $(this.hass, {
+        type: v.SET_STATUS,
         wishlist_id: i,
         item_id: t.id,
         status: e
@@ -881,8 +878,8 @@ let m = class extends N {
       confirmLabel: this._t("create", "Create")
     });
     i && await this._mutate(async () => {
-      const t = await v(this.hass, {
-        type: $.CREATE_WL,
+      const t = await $(this.hass, {
+        type: v.CREATE_WL,
         name: i,
         icon: "mdi:gift-outline"
       });
@@ -897,8 +894,8 @@ let m = class extends N {
       confirmLabel: this._t("save", "Save")
     });
     !t || t === i.name || await this._mutate(
-      () => v(this.hass, {
-        type: $.UPDATE_WL,
+      () => $(this.hass, {
+        type: v.UPDATE_WL,
         wishlist_id: i.id,
         name: t
       })
@@ -915,41 +912,41 @@ let m = class extends N {
       confirmLabel: this._t("delete", "Delete"),
       danger: !0
     }) === null) && (await this._mutate(
-      () => v(this.hass, {
-        type: $.DELETE_WL,
+      () => $(this.hass, {
+        type: v.DELETE_WL,
         wishlist_id: i.id
       })
     ), this._selectedWishlistId === i.id && (this._selectedWishlistId = "all"));
   }
   async _onDropWishlist(i, t) {
-    var n;
+    var o;
     i.preventDefault();
-    const e = (n = i.dataTransfer) == null ? void 0 : n.getData("text/wishlist-id");
-    if (!e || e === t || !this.hass || !this._snapshot || !$t(this.hass))
+    const e = (o = i.dataTransfer) == null ? void 0 : o.getData("text/wishlist-id");
+    if (!e || e === t || !this.hass || !this._snapshot || !gt(this.hass))
       return;
     const s = this._wishlistsSorted().map((l) => l.id), r = s.indexOf(e), a = s.indexOf(t);
     r < 0 || a < 0 || (s.splice(r, 1), s.splice(a, 0, e), await this._mutate(
-      () => v(this.hass, { type: $.REORDER_WL, wishlist_ids: s })
+      () => $(this.hass, { type: v.REORDER_WL, wishlist_ids: s })
     ));
   }
   async _onDropItem(i, t, e) {
-    var o, c;
+    var n, d;
     i.preventDefault();
-    const s = (o = i.dataTransfer) == null ? void 0 : o.getData("text/item-id");
+    const s = (n = i.dataTransfer) == null ? void 0 : n.getData("text/item-id");
     if (!s || s === e || !this.hass) return;
-    const r = (c = this._snapshot) == null ? void 0 : c.wishlists.find((u) => u.id === t);
+    const r = (d = this._snapshot) == null ? void 0 : d.wishlists.find((u) => u.id === t);
     if (!r) return;
     const a = [...r.items].sort(
-      (u, p) => u.sort_order - p.sort_order || u.created_at.localeCompare(p.created_at)
-    ).map((u) => u.id), n = a.indexOf(s), l = a.indexOf(e);
-    n < 0 || l < 0 || (a.splice(n, 1), a.splice(l, 0, s), await this._mutateOptimistic(
+      (u, c) => u.sort_order - c.sort_order || u.created_at.localeCompare(c.created_at)
+    ).map((u) => u.id), o = a.indexOf(s), l = a.indexOf(e);
+    o < 0 || l < 0 || (a.splice(o, 1), a.splice(l, 0, s), await this._mutateOptimistic(
       (u) => {
-        const p = u.wishlists.find((g) => g.id === t);
-        for (const g of (p == null ? void 0 : p.items) ?? [])
+        const c = u.wishlists.find((g) => g.id === t);
+        for (const g of (c == null ? void 0 : c.items) ?? [])
           g.sort_order = a.indexOf(g.id);
       },
-      () => v(this.hass, {
-        type: $.REORDER_ITEMS,
+      () => $(this.hass, {
+        type: v.REORDER_ITEMS,
         wishlist_id: t,
         item_ids: a
       })
@@ -969,17 +966,115 @@ let m = class extends N {
       return `${i} ${t}`;
     }
   }
-  _openExternalLink(i) {
-    const t = i.trim();
-    !t || !/^https?:\/\//i.test(t) || window.open(t, "_blank", "noopener,noreferrer");
+  async _toggleFavorite(i, t) {
+    if (!this.hass) return;
+    const e = !t.favorite;
+    await this._mutateOptimistic(
+      (s) => {
+        var a;
+        const r = (a = s.wishlists.find((o) => o.id === i)) == null ? void 0 : a.items.find((o) => o.id === t.id);
+        r && (r.favorite = e);
+      },
+      () => $(this.hass, {
+        type: v.UPDATE_ITEM,
+        wishlist_id: i,
+        item_id: t.id,
+        favorite: e
+      })
+    );
   }
-  _onItemDescriptionClick(i, t) {
-    const e = String(t || "").trim();
-    e && (i.preventDefault(), i.stopPropagation(), this._openExternalLink(e));
+  _renderItemCard(i, t, e, s) {
+    const r = i.external_url.trim(), a = /^https?:\/\//i.test(r) ? r : "", o = (n) => n.stopPropagation(), l = [
+      { value: "desired", label: this._t("action_desired", "Desired") },
+      { value: "maybe", label: this._t("action_maybe", "Maybe") },
+      { value: "purchased", label: this._t("action_got_it", "Got it") }
+    ];
+    return p`
+      <article
+        class="item-card status-${i.status} ${e ? "reorderable" : ""}"
+        draggable=${e ? "true" : "false"}
+        @dragstart=${(n) => {
+      var d;
+      (d = n.dataTransfer) == null || d.setData("text/item-id", i.id);
+    }}
+        @dragover=${(n) => {
+      e && n.preventDefault();
+    }}
+        @drop=${(n) => {
+      e && this._onDropItem(n, t.id, i.id);
+    }}
+        @click=${() => this._openEditItem(t.id, i)}
+      >
+        <div class="hero">
+          ${i.image_url ? p`<img src=${i.image_url} alt="" loading="lazy" />` : p`<div class="hero-placeholder" aria-hidden="true">
+                ${i.title.trim().charAt(0).toUpperCase()}
+              </div>`}
+          <button
+            type="button"
+            class="hero-btn fav-toggle ${i.favorite ? "on" : ""}"
+            aria-pressed=${i.favorite ? "true" : "false"}
+            aria-label=${this._t("favorite", "Favorite")}
+            title=${this._t("favorite", "Favorite")}
+            @click=${(n) => {
+      o(n), this._toggleFavorite(t.id, i);
+    }}
+          >
+            ${i.favorite ? "★" : "☆"}
+          </button>
+          ${a ? p`<a
+                class="hero-btn link-btn"
+                href=${a}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label=${this._t("open_item_link", "Open product link")}
+                title=${this._t("open_item_link", "Open product link")}
+                @click=${o}
+              >
+                ↗
+              </a>` : h}
+        </div>
+        <div class="item-body">
+          ${s ? p`<div class="item-list-name">${t.name}</div>` : h}
+          <button
+            type="button"
+            class="item-title"
+            aria-label=${this._t("edit_item_named", "Edit {title}", {
+      title: i.title
+    })}
+          >
+            ${i.title}
+          </button>
+          ${i.description ? p`<div class="item-desc">${i.description}</div>` : h}
+          ${i.price != null ? p`<div class="item-price">${this._formatPrice(i.price)}</div>` : h}
+          ${i.tags.length ? p`<div class="item-meta">
+                ${i.tags.map((n) => p`<span class="tag">${n}</span>`)}
+              </div>` : h}
+          <div
+            class="status-seg"
+            role="group"
+            aria-label=${this._t("label_status", "Status")}
+            @click=${o}
+          >
+            ${l.map(
+      (n) => p`
+                <button
+                  type="button"
+                  class="status-opt ${n.value} ${i.status === n.value ? "active" : ""}"
+                  aria-pressed=${i.status === n.value ? "true" : "false"}
+                  @click=${() => this._quickSetStatus(t.id, i, n.value)}
+                >
+                  ${n.label}
+                </button>
+              `
+    )}
+          </div>
+        </div>
+      </article>
+    `;
   }
   async _uploadItemImage(i) {
-    var n, l;
-    const t = i.target, e = (n = t.files) == null ? void 0 : n[0];
+    var o, l;
+    const t = i.target, e = (o = t.files) == null ? void 0 : o[0];
     if (!e || !this.hass) {
       t.value = "";
       return;
@@ -997,18 +1092,18 @@ let m = class extends N {
     r.append("file", e);
     const a = "/api/wishlist_manager/upload_image";
     try {
-      const o = await s(a, {
+      const n = await s(a, {
         method: "POST",
         body: r
-      }), c = await o.json();
-      if (!o.ok)
-        throw new Error(c.error || o.statusText);
+      }), d = await n.json();
+      if (!n.ok)
+        throw new Error(d.error || n.statusText);
       const u = (l = this.shadowRoot) == null ? void 0 : l.querySelector(
         "form#editor-form"
-      ), p = u == null ? void 0 : u.querySelector('[name="image_url"]');
-      p && c.image_url && (p.value = c.image_url), this.requestUpdate();
-    } catch (o) {
-      this._error = o instanceof Error ? o.message : String(o);
+      ), c = u == null ? void 0 : u.querySelector('[name="image_url"]');
+      c && d.image_url && (c.value = d.image_url), this.requestUpdate();
+    } catch (n) {
+      this._error = n instanceof Error ? n.message : String(n);
     } finally {
       t.value = "";
     }
@@ -1024,15 +1119,15 @@ let m = class extends N {
       return;
     }
     try {
-      const r = await v(this.hass, {
-        type: $.FETCH_META,
+      const r = await $(this.hass, {
+        type: v.FETCH_META,
         url: t
       });
       if (!i) return;
-      const a = i.querySelector('[name="title"]'), n = i.querySelector('[name="image_url"]'), l = i.querySelector(
+      const a = i.querySelector('[name="title"]'), o = i.querySelector('[name="image_url"]'), l = i.querySelector(
         '[name="description"]'
       );
-      r.title && a && !a.value && (a.value = r.title), r.image && n && !n.value && (n.value = r.image), r.description && l && !l.value && (l.value = r.description), this.requestUpdate();
+      r.title && a && !a.value && (a.value = r.title), r.image && o && !o.value && (o.value = r.image), r.description && l && !l.value && (l.value = r.description), this.requestUpdate();
     } catch (r) {
       this._error = r instanceof Error ? r.message : String(r);
     }
@@ -1040,8 +1135,8 @@ let m = class extends N {
   async _enableShare(i) {
     if (this._listMenuOpen = !1, !!this.hass)
       try {
-        const t = await v(this.hass, {
-          type: $.REGEN_SHARE,
+        const t = await $(this.hass, {
+          type: v.REGEN_SHARE,
           wishlist_id: i.id
         }), e = window.location.origin;
         this._shareUrl = `${e}/api/wishlist_manager/public/${t.share_token}`, await this._refresh();
@@ -1066,7 +1161,7 @@ let m = class extends N {
   }
   _renderTab(i, t, e, s) {
     const r = this._selectedWishlistId === i;
-    return _`
+    return p`
       <button
         type="button"
         role="tab"
@@ -1074,8 +1169,8 @@ let m = class extends N {
         aria-selected=${r ? "true" : "false"}
         draggable=${s ? "true" : "false"}
         @dragstart=${(a) => {
-      var n;
-      (n = a.dataTransfer) == null || n.setData("text/wishlist-id", i);
+      var o;
+      (o = a.dataTransfer) == null || o.setData("text/wishlist-id", i);
     }}
         @dragover=${(a) => {
       s && a.preventDefault();
@@ -1091,7 +1186,7 @@ let m = class extends N {
     `;
   }
   _renderListMenu(i) {
-    return _`
+    return p`
       <div class="menu-wrap">
         <button
           type="button"
@@ -1105,7 +1200,7 @@ let m = class extends N {
         >
           ⋮
         </button>
-        ${this._listMenuOpen ? _`
+        ${this._listMenuOpen ? p`
               <div
                 class="menu-scrim"
                 @click=${() => {
@@ -1136,7 +1231,7 @@ let m = class extends N {
                   ${this._t("delete", "Delete")}
                 </button>
               </div>
-            ` : d}
+            ` : h}
       </div>
     `;
   }
@@ -1148,10 +1243,10 @@ let m = class extends N {
       { value: "purchased", label: this._t("stat_purchased", "Purchased") },
       { value: "archived", label: this._t("chip_archived", "Archived") }
     ];
-    return _`
+    return p`
       <div class="segmented" role="group">
         ${i.map(
-      (t) => _`
+      (t) => p`
             <button
               type="button"
               class="seg ${this._filterStatus === t.value ? "active" : ""}"
@@ -1169,16 +1264,16 @@ let m = class extends N {
   }
   _renderEmptyState(i, t) {
     if (!t)
-      return _`
+      return p`
         <div class="empty">
           <p>${this._t("empty_no_lists", "No wishlists yet.")}</p>
-          ${i ? _`<button class="btn btn-primary" @click=${this._createWishlist}>
+          ${i ? p`<button class="btn btn-primary" @click=${this._createWishlist}>
                 ${this._t("new_wishlist", "New wishlist")}
-              </button>` : d}
+              </button>` : h}
         </div>
       `;
-    const e = F(this._scopeLists()).total === 0, s = this._filterStatus === "all" && !this._search.trim();
-    return _`
+    const e = j(this._scopeLists()).total === 0, s = this._filterStatus === "all" && !this._search.trim();
+    return p`
       <div class="empty">
         ${e && s ? this._t("empty_list", "Nothing here yet. Add your first item.") : this._t("no_items_filter", "No items match your filters.")}
       </div>
@@ -1186,7 +1281,7 @@ let m = class extends N {
   }
   _renderDialog() {
     const i = this._dialog;
-    return i ? _`
+    return i ? p`
       <div
         class="modal-backdrop dialog-backdrop"
         @click=${(t) => {
@@ -1200,15 +1295,15 @@ let m = class extends N {
           @submit=${this._submitDialog}
         >
           <h2>${i.title}</h2>
-          ${i.message ? _`<p class="dialog-message">${i.message}</p>` : d}
-          ${i.inputValue !== void 0 ? _`<div class="field">
+          ${i.message ? p`<p class="dialog-message">${i.message}</p>` : h}
+          ${i.inputValue !== void 0 ? p`<div class="field">
                 <input
                   name="value"
                   required
                   aria-label=${i.title}
                   .value=${i.inputValue}
                 />
-              </div>` : d}
+              </div>` : h}
           <div class="row dialog-actions">
             <button
               type="button"
@@ -1226,19 +1321,19 @@ let m = class extends N {
           </div>
         </form>
       </div>
-    ` : d;
+    ` : h;
   }
   render() {
-    var n, l, o, c, u, p, g, y, A, st, rt, at;
+    var o, l, n, d, u, c, g, y, E, et, it, st;
     if (!this.hass)
-      return _`<div class="empty">
+      return p`<div class="empty">
         ${this._t("waiting_ha", "Waiting for Home Assistant…")}
       </div>`;
     if (this._loading && !this._snapshot)
-      return _`<div class="empty">${this._t("loading", "Loading wishlists…")}</div>`;
-    const i = $t(this.hass), t = this._sort === "manual", e = this._wishlistsSorted(), s = e.find((h) => h.id === this._selectedWishlistId), r = F(this._scopeLists()), a = this._filteredItems();
-    return _`
-      ${this.narrow ? _`
+      return p`<div class="empty">${this._t("loading", "Loading wishlists…")}</div>`;
+    const i = gt(this.hass), t = this._sort === "manual", e = this._wishlistsSorted(), s = e.find((m) => m.id === this._selectedWishlistId), r = j(this._scopeLists()), a = this._filteredItems();
+    return p`
+      ${this.narrow ? p`
             <div class="mobile-topbar">
               <button
                 type="button"
@@ -1259,9 +1354,9 @@ let m = class extends N {
                 ${this._t("back", "Back")}
               </button>
             </div>
-          ` : d}
+          ` : h}
 
-      ${this._error ? _`<div class="error" role="alert">
+      ${this._error ? p`<div class="error" role="alert">
             <span>${this._error}</span>
             <button
               type="button"
@@ -1273,31 +1368,31 @@ let m = class extends N {
             >
               ✕
             </button>
-          </div>` : d}
+          </div>` : h}
 
       <header class="header">
         <nav class="tabs" role="tablist">
           ${this._renderTab(
       "all",
       this._t("tab_all", "All"),
-      F(e).total,
+      j(e).total,
       !1
     )}
           ${e.map(
-      (h) => this._renderTab(h.id, h.name, F([h]).total, i)
+      (m) => this._renderTab(m.id, m.name, j([m]).total, i)
     )}
-          ${i ? _`<button
+          ${i ? p`<button
                 type="button"
                 class="tab tab-add"
                 @click=${this._createWishlist}
               >
                 + ${this._t("new_wishlist", "New wishlist")}
-              </button>` : d}
+              </button>` : h}
         </nav>
-        ${i && s ? this._renderListMenu(s) : d}
+        ${i && s ? this._renderListMenu(s) : h}
       </header>
 
-      ${this._shareUrl ? _`
+      ${this._shareUrl ? p`
             <div class="share-box field">
               <label>${this._t("share_public_label", "Public link (read-only)")}</label>
               <div class="row">
@@ -1316,23 +1411,23 @@ let m = class extends N {
                 </button>
               </div>
             </div>
-          ` : d}
+          ` : h}
 
       <div class="filters">
         <input
           type="search"
           placeholder=${this._t("search_placeholder", "Search title, notes, tags…")}
           .value=${this._search}
-          @input=${(h) => {
-      this._search = h.target.value;
+          @input=${(m) => {
+      this._search = m.target.value;
     }}
         />
         ${this._renderStatusChips()}
         <select
           class="sort"
           aria-label=${this._t("label_sort", "Sort")}
-          @change=${(h) => {
-      this._sort = h.target.value;
+          @change=${(m) => {
+      this._sort = m.target.value;
     }}
         >
           <option value="manual" ?selected=${this._sort === "manual"}>
@@ -1362,131 +1457,68 @@ let m = class extends N {
         </button>
       </div>
 
-      ${e.length > 0 ? _`<div class="counters">
+      ${e.length > 0 ? p`<div class="counters">
             ${this._t(
       "counters",
       "{total} items · {desired} desired · {maybe} maybe · {purchased} purchased",
       r
     )}
-          </div>` : d}
+          </div>` : h}
       <div class="grid">
-        ${a.map((h) => {
-      const D = this._contextForItem(h.id);
-      if (!D) return d;
-      const { wishlist: x } = D;
-      return _`
-            <div
-              class="item-card ${t ? "reorderable" : ""}"
-              draggable=${t ? "true" : "false"}
-              @dragstart=${(w) => {
-        var nt;
-        (nt = w.dataTransfer) == null || nt.setData("text/item-id", h.id);
-      }}
-              @dragover=${(w) => {
-        t && w.preventDefault();
-      }}
-              @drop=${(w) => {
-        t && this._onDropItem(w, x.id, h.id);
-      }}
-            >
-              <div class="hero">
-                ${h.image_url ? _`<img src=${h.image_url} alt="" loading="lazy" />` : d}
-                <span class="badge ${h.status}"
-                  >${this._statusLabel(h.status)}</span
-                >
-              </div>
-              <div class="item-body">
-                <div class="item-title">
-                  ${h.favorite ? _`<span class="fav">★</span> ` : d}${h.title}
-                </div>
-                <div
-                  class="item-desc ${h.external_url ? "item-desc-link" : ""}"
-                  title=${h.external_url ? this._t("open_item_link", "Open product link") : ""}
-                  @click=${(w) => this._onItemDescriptionClick(w, h.external_url)}
-                >
-                  ${h.description || this._t("dash", "—")}
-                </div>
-                ${h.price != null ? _`<div style="font-weight:600">
-                      ${this._formatPrice(h.price)}
-                    </div>` : d}
-                <div class="item-meta">
-                  ${h.tags.map((w) => _`<span class="tag">${w}</span>`)}
-                </div>
-                <div class="actions">
-                  <button
-                    class="btn"
-                    @click=${() => this._openEditItem(x.id, h)}
-                  >
-                    ${this._t("edit", "Edit")}
-                  </button>
-                  <button
-                    class="btn btn-ghost"
-                    @click=${() => this._quickSetStatus(x.id, h, "desired")}
-                  >
-                    ${this._t("action_desired", "Desired")}
-                  </button>
-                  <button
-                    class="btn btn-ghost"
-                    @click=${() => this._quickSetStatus(x.id, h, "maybe")}
-                  >
-                    ${this._t("action_maybe", "Maybe")}
-                  </button>
-                  <button
-                    class="btn btn-ghost"
-                    @click=${() => this._quickSetStatus(x.id, h, "purchased")}
-                  >
-                    ${this._t("action_got_it", "Got it")}
-                  </button>
-                </div>
-              </div>
-            </div>
-          `;
+        ${a.map((m) => {
+      const C = this._contextForItem(m.id);
+      return C ? this._renderItemCard(
+        m,
+        C.wishlist,
+        t,
+        this._selectedWishlistId === "all"
+      ) : h;
     })}
       </div>
 
-      ${a.length === 0 ? this._renderEmptyState(i, e.length > 0) : d}
+      ${a.length === 0 ? this._renderEmptyState(i, e.length > 0) : h}
 
-      ${e.length > 0 ? _`<button
+      ${e.length > 0 ? p`<button
             type="button"
             class="fab"
             aria-label=${this._t("add_item", "Add item")}
             @click=${() => this._openCreateItemForSelection()}
           >
             <span class="fab-plus">+</span>
-            ${this.narrow ? d : _`<span>${this._t("add_item", "Add item")}</span>`}
-          </button>` : d}
+            ${this.narrow ? h : p`<span>${this._t("add_item", "Add item")}</span>`}
+          </button>` : h}
 
-      ${this._editorOpen ? _`
+      ${this._editorOpen ? p`
             <div
               class="modal-backdrop"
-              @click=${(h) => {
-      h.target === h.currentTarget && this._closeEditor();
+              @click=${(m) => {
+      m.target === m.currentTarget && this._closeEditor();
     }}
             >
-              <div class="modal" @click=${(h) => h.stopPropagation()}>
+              <div class="modal" @click=${(m) => m.stopPropagation()}>
                 <h2>
                   ${this._isNewItem ? this._t("editor_new", "New item") : this._t("editor_edit", "Edit item")}
                 </h2>
                 <form id="editor-form" @submit=${this._saveEditor}>
-                  ${this._isNewItem ? _`<div class="field">
+                  ${this._isNewItem ? p`<div class="field">
                         <label>${this._t("label_wishlist", "List")}</label>
                         <select name="wishlist_id">
                           ${e.map(
-      (h) => _`<option
-                              value=${h.id}
-                              ?selected=${h.id === this._editingWishlistId}
+      (m) => p`<option
+                              value=${m.id}
+                              ?selected=${m.id === this._editingWishlistId}
                             >
-                              ${h.name}
+                              ${m.name}
                             </option>`
     )}
                         </select>
-                      </div>` : d}
+                      </div>` : h}
                   <div class="field">
                     <label>${this._t("label_title", "Title")}</label>
                     <input
                       name="title"
                       required
-                      .value=${((n = this._editingItem) == null ? void 0 : n.title) ?? ""}
+                      .value=${((o = this._editingItem) == null ? void 0 : o.title) ?? ""}
                     />
                   </div>
                   <div class="field">
@@ -1498,10 +1530,10 @@ ${((l = this._editingItem) == null ? void 0 : l.description) ?? ""}</textarea>
                     <label>${this._t("label_image_url", "Image URL")}</label>
                     <input
                       name="image_url"
-                      .value=${((o = this._editingItem) == null ? void 0 : o.image_url) ?? ""}
+                      .value=${((n = this._editingItem) == null ? void 0 : n.image_url) ?? ""}
                     />
                   </div>
-                  ${i ? _`
+                  ${i ? p`
                         <div class="field">
                           <span class="field-label-like"
                             >${this._t(
@@ -1513,12 +1545,12 @@ ${((l = this._editingItem) == null ? void 0 : l.description) ?? ""}</textarea>
                             <button
                               type="button"
                               class="btn btn-ghost"
-                              @click=${(h) => {
-      var x;
-      const D = (x = h.currentTarget.closest(".wm-file-upload")) == null ? void 0 : x.querySelector(
+                              @click=${(m) => {
+      var rt;
+      const C = (rt = m.currentTarget.closest(".wm-file-upload")) == null ? void 0 : rt.querySelector(
         'input[type="file"]'
       );
-      D == null || D.click();
+      C == null || C.click();
     }}
                             >
                               ${this._t(
@@ -1529,7 +1561,7 @@ ${((l = this._editingItem) == null ? void 0 : l.description) ?? ""}</textarea>
                             <input
                               type="file"
                               accept="image/jpeg,image/png,image/gif,image/webp"
-                              @change=${(h) => this._uploadItemImage(h)}
+                              @change=${(m) => this._uploadItemImage(m)}
                             />
                           </div>
                           <div
@@ -1541,12 +1573,12 @@ ${((l = this._editingItem) == null ? void 0 : l.description) ?? ""}</textarea>
     )}
                           </div>
                         </div>
-                      ` : d}
+                      ` : h}
                   <div class="field">
                     <label>${this._t("label_external_link", "External link")}</label>
                     <input
                       name="external_url"
-                      .value=${((c = this._editingItem) == null ? void 0 : c.external_url) ?? ""}
+                      .value=${((d = this._editingItem) == null ? void 0 : d.external_url) ?? ""}
                     />
                   </div>
                   <div class="row">
@@ -1568,7 +1600,7 @@ ${((u = this._editingItem) == null ? void 0 : u.notes) ?? ""}</textarea>
                     <select name="status">
                       <option
                         value="desired"
-                        ?selected=${(((p = this._editingItem) == null ? void 0 : p.status) ?? "desired") === "desired"}
+                        ?selected=${(((c = this._editingItem) == null ? void 0 : c.status) ?? "desired") === "desired"}
                       >
                         ${this._t("filter_desired", "Desired")}
                       </option>
@@ -1592,14 +1624,14 @@ ${((u = this._editingItem) == null ? void 0 : u.notes) ?? ""}</textarea>
                       name="price"
                       type="number"
                       step="0.01"
-                      .value=${((A = this._editingItem) == null ? void 0 : A.price) != null ? String(this._editingItem.price) : ""}
+                      .value=${((E = this._editingItem) == null ? void 0 : E.price) != null ? String(this._editingItem.price) : ""}
                     />
                   </div>
                   <div class="field">
                     <label>${this._t("label_tags", "Tags (comma separated)")}</label>
                     <input
                       name="tags"
-                      .value=${(((st = this._editingItem) == null ? void 0 : st.tags) ?? []).join(", ")}
+                      .value=${(((et = this._editingItem) == null ? void 0 : et.tags) ?? []).join(", ")}
                     />
                   </div>
                   <div class="row">
@@ -1607,7 +1639,7 @@ ${((u = this._editingItem) == null ? void 0 : u.notes) ?? ""}</textarea>
                       ><input
                         type="checkbox"
                         name="favorite"
-                        ?checked=${(rt = this._editingItem) == null ? void 0 : rt.favorite}
+                        ?checked=${(it = this._editingItem) == null ? void 0 : it.favorite}
                       />
                       ${this._t("favorite", "Favorite")}</label
                     >
@@ -1615,7 +1647,7 @@ ${((u = this._editingItem) == null ? void 0 : u.notes) ?? ""}</textarea>
                       ><input
                         type="checkbox"
                         name="archived"
-                        ?checked=${(at = this._editingItem) == null ? void 0 : at.archived}
+                        ?checked=${(st = this._editingItem) == null ? void 0 : st.archived}
                       />
                       ${this._t("archived", "Archived")}</label
                     >
@@ -1631,7 +1663,7 @@ ${((u = this._editingItem) == null ? void 0 : u.notes) ?? ""}</textarea>
                     >
                       ${this._t("cancel", "Cancel")}
                     </button>
-                    ${this._isNewItem ? d : _`
+                    ${this._isNewItem ? h : p`
                           <button
                             type="button"
                             class="btn"
@@ -1645,13 +1677,13 @@ ${((u = this._editingItem) == null ? void 0 : u.notes) ?? ""}</textarea>
                 </form>
               </div>
             </div>
-          ` : d}
+          ` : h}
 
       ${this._renderDialog()}
     `;
   }
 };
-m.styles = It`
+_.styles = At`
     :host {
       display: block;
       min-height: 100%;
@@ -1722,7 +1754,7 @@ m.styles = It`
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      min-height: 280px;
+      cursor: pointer;
       transition: transform 0.2s ease, box-shadow 0.25s ease;
       animation: fadeUp 0.45s ease both;
     }
@@ -1750,47 +1782,91 @@ m.styles = It`
       width: 100%;
       height: 100%;
       object-fit: cover;
+      display: block;
     }
 
-    .badge {
+    .hero-placeholder {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.5rem;
+      font-weight: 700;
+      color: color-mix(in srgb, var(--wm-accent) 55%, transparent);
+      user-select: none;
+    }
+
+    .item-card.status-purchased .hero {
+      opacity: 0.55;
+    }
+
+    .hero-btn {
       position: absolute;
       top: 10px;
-      right: 10px;
-      padding: 4px 10px;
+      width: 36px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
       border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      background: rgba(0, 0, 0, 0.55);
+      background: rgba(0, 0, 0, 0.45);
       color: #fff;
+      font: inherit;
+      font-size: 1.15rem;
+      line-height: 1;
+      text-decoration: none;
+      cursor: pointer;
       backdrop-filter: blur(6px);
     }
 
-    .badge.desired {
-      background: rgba(76, 175, 80, 0.9);
+    .hero-btn:hover {
+      background: rgba(0, 0, 0, 0.65);
     }
 
-    .badge.maybe {
-      background: rgba(255, 152, 0, 0.95);
+    .fav-toggle {
+      left: 10px;
     }
 
-    .badge.purchased {
-      background: rgba(33, 150, 243, 0.95);
+    .fav-toggle.on {
+      color: #ffc107;
+    }
+
+    .link-btn {
+      right: 10px;
     }
 
     .item-body {
-      padding: 14px 16px 16px;
+      padding: 12px 16px 16px;
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
+    }
+
+    .item-list-name {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--wm-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
 
     .item-title {
+      padding: 0;
+      border: none;
+      background: none;
+      color: inherit;
+      text-align: left;
+      font: inherit;
       font-weight: 700;
       font-size: 1.05rem;
       line-height: 1.3;
+      cursor: inherit;
+    }
+
+    .item-card.status-purchased .item-title {
+      color: var(--wm-muted);
     }
 
     .item-desc {
@@ -1798,21 +1874,14 @@ m.styles = It`
       font-size: 0.88rem;
       line-height: 1.45;
       display: -webkit-box;
-      -webkit-line-clamp: 3;
+      -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
 
-    .item-desc.item-desc-link {
-      color: var(--wm-accent);
-      cursor: pointer;
-      text-decoration: underline;
-      text-decoration-thickness: 1px;
-      text-underline-offset: 2px;
-    }
-
-    .item-desc.item-desc-link:hover {
-      filter: brightness(1.08);
+    .item-price {
+      font-weight: 700;
+      font-size: 1.05rem;
     }
 
     .wm-file-upload {
@@ -1838,7 +1907,6 @@ m.styles = It`
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-top: auto;
     }
 
     .tag {
@@ -1849,15 +1917,47 @@ m.styles = It`
       color: var(--wm-muted);
     }
 
-    .actions {
+    .status-seg {
       display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
+      gap: 2px;
+      margin-top: auto;
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--wm-border);
+      cursor: default;
     }
 
-    .actions .btn {
-      padding: 6px 12px;
+    .status-opt {
+      flex: 1;
+      padding: 7px 4px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--wm-muted);
+      font: inherit;
       font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .status-opt:hover {
+      background: color-mix(in srgb, var(--wm-muted) 12%, transparent);
+    }
+
+    .status-opt.active {
+      color: #fff;
+    }
+
+    .status-opt.desired.active {
+      background: #43a047;
+    }
+
+    .status-opt.maybe.active {
+      background: #fb8c00;
+    }
+
+    .status-opt.purchased.active {
+      background: #1e88e5;
     }
 
     .modal-backdrop {
@@ -1962,9 +2062,6 @@ m.styles = It`
       color: var(--wm-muted);
     }
 
-    .fav {
-      color: #ffc107;
-    }
 
     .btn-danger {
       background: var(--error-color, #f44336);
@@ -2282,62 +2379,62 @@ m.styles = It`
     }
   `;
 f([
-  q({ attribute: !1 })
-], m.prototype, "hass", 2);
+  H({ attribute: !1 })
+], _.prototype, "hass", 2);
 f([
-  q({ type: Boolean, reflect: !0 })
-], m.prototype, "narrow", 2);
+  H({ type: Boolean, reflect: !0 })
+], _.prototype, "narrow", 2);
 f([
-  q({ attribute: !1 })
-], m.prototype, "route", 2);
+  H({ attribute: !1 })
+], _.prototype, "route", 2);
 f([
-  q({ attribute: !1 })
-], m.prototype, "panel", 2);
-f([
-  b()
-], m.prototype, "_snapshot", 2);
+  H({ attribute: !1 })
+], _.prototype, "panel", 2);
 f([
   b()
-], m.prototype, "_loading", 2);
+], _.prototype, "_snapshot", 2);
 f([
   b()
-], m.prototype, "_error", 2);
+], _.prototype, "_loading", 2);
 f([
   b()
-], m.prototype, "_selectedWishlistId", 2);
+], _.prototype, "_error", 2);
 f([
   b()
-], m.prototype, "_filterStatus", 2);
+], _.prototype, "_selectedWishlistId", 2);
 f([
   b()
-], m.prototype, "_search", 2);
+], _.prototype, "_filterStatus", 2);
 f([
   b()
-], m.prototype, "_sort", 2);
+], _.prototype, "_search", 2);
 f([
   b()
-], m.prototype, "_editorOpen", 2);
+], _.prototype, "_sort", 2);
 f([
   b()
-], m.prototype, "_editingWishlistId", 2);
+], _.prototype, "_editorOpen", 2);
 f([
   b()
-], m.prototype, "_editingItem", 2);
+], _.prototype, "_editingWishlistId", 2);
 f([
   b()
-], m.prototype, "_isNewItem", 2);
+], _.prototype, "_editingItem", 2);
 f([
   b()
-], m.prototype, "_shareUrl", 2);
+], _.prototype, "_isNewItem", 2);
 f([
   b()
-], m.prototype, "_dialog", 2);
+], _.prototype, "_shareUrl", 2);
 f([
   b()
-], m.prototype, "_listMenuOpen", 2);
-m = f([
-  Gt("wishlist-manager-panel")
-], m);
+], _.prototype, "_dialog", 2);
+f([
+  b()
+], _.prototype, "_listMenuOpen", 2);
+_ = f([
+  Vt("wishlist-manager-panel")
+], _);
 export {
-  m as WishlistManagerPanel
+  _ as WishlistManagerPanel
 };
