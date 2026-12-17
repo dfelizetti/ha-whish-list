@@ -6,7 +6,7 @@
 
 A custom integration and sidebar panel for managing several wishlists in Home Assistant. Items carry a title, description, image (URL or uploaded file), product link, notes, status, price, tags, a favorite flag and an archive flag. Sensors, services and events let you use the lists in automations, and a read-only link lets you share a list.
 
-**Current version: 1.8.0.** See the [releases page](https://github.com/dfelizetti/ha-whish-list/releases) for what changed in each version.
+**Current version: 1.8.1.** See the [releases page](https://github.com/dfelizetti/ha-whish-list/releases) for what changed in each version.
 
 ![Wishlist Manager panel](docs/images/panel-desktop.png)
 
